@@ -22,10 +22,10 @@
 **Requirements:** `npm create vite@latest frontend -- --template react-ts`; `npm i react-router-dom zustand`; `npm i -D tailwindcss@3 postcss autoprefixer`; `npx tailwindcss init -p`; set `"strict": true` explicitly in `tsconfig.app.json` (the template does NOT enable it); set Tailwind `content` globs; replace `src/index.css` with the three `@tailwind` directives; verify `text-red-500` renders; add `.env.example` (`VITE_USE_MOCK`, `VITE_API_BASE_URL`, `VITE_MAX_UPLOAD_SIZE_MB`).
 **Acceptance:** [x] dev server runs [x] strict confirmed [x] Tailwind class applies (computed `rgb(239,68,68)`) [x] router + zustand in dependencies [x] `npm run build` passes.
 
-### Prompt 112 — Folder Structure
+### Prompt 112 — Folder Structure ✅ DONE
 **Do:** Create `src/{components/ui, pages, services/mock, store, hooks, assets, types, utils}`.
 **Requirements:** Delete Vite boilerplate (`App.css`, counter, `assets/react.svg`, `public/vite.svg`, template README text). Keep empty folders with `.gitkeep`. Add path alias `@/` → `src/` in `vite.config.ts` and `tsconfig.app.json` (`baseUrl`/`paths`).
-**Acceptance:** [ ] all folders exist [ ] no leftover starter files [ ] `@/` imports build.
+**Acceptance:** [x] all folders exist [x] no leftover starter files [x] `@/` imports build (verified with a test import, then removed).
 
 ### Prompt 113 — Tailwind Design Tokens
 **Do:** Define the green palette, neutrals, typography in `tailwind.config.js`; document in `src/DESIGN_TOKENS.md`.

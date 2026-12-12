@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# CropCare — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+CropCare is a crop disease detection web app: a user uploads a leaf photo and gets the predicted crop, disease, confidence and treatment guidance. This folder is the **frontend prototype** (Vite + React 18 + TypeScript strict + Tailwind 3.4 + React Router 6 + Zustand).
 
-Currently, two official plugins are available:
+## Commands
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install     # install dependencies
+npm run dev     # start dev server (http://localhost:5173)
+npm run build   # type-check + production build
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Copy `.env.example` to `.env` before first run.
+
+## Mock mode (`VITE_USE_MOCK`)
+
+The backend and ML model are not built yet, so with `VITE_USE_MOCK=true` every request made through `src/services/api.ts` is answered by `src/services/mock/mockApi.ts` using the same endpoints and response shapes as the planned FastAPI backend. Pages and components never import mock code directly; they only call `api.ts`. Setting `VITE_USE_MOCK=false` (and `VITE_API_BASE_URL` to the real server) switches to the real backend with no page changes.
+
+Other variables: `VITE_API_BASE_URL` (backend URL), `VITE_MAX_UPLOAD_SIZE_MB` (client-side upload limit).
+
+Design tokens are documented in `src/DESIGN_TOKENS.md`. The full build plan is in `PROMPTS.md`.
+
+## Auth, layout and toasts
+
+- **Forms:** plain `useState` + validators in `src/utils/validation.ts` (client-side UX only; the server is authoritative). Server errors show `ApiError.detail` in an `ErrorBanner` and clear on edit.
+- **Auth flow:** register/login → token kept in a local variable → `GET /users/me` with that token → `authStore.login(user, token)` → redirect to the originally requested page (else `/dashboard`). If `/users/me` fails nothing is stored and the user can retry.
+- **Layouts:** authenticated pages are `ProtectedRoute → Layout (single Navbar) → page`. `/about` uses `PublicLayout`: the full Navbar when logged in, a simplified logo + "Log in" / "Sign up" bar when logged out. Login/Signup render no navbar. Pages never render their own navbar or `<main>`.
+- **Toasts:** `useToastStore().showToast({ type, message })` from any component; `ToastHost` is mounted once in `App.tsx`.
+- **Prototype only:** `src/components/DemoAccountHint.tsx` (the "Use demo account" box on Login, shown only in mock mode) can be deleted together with its one use in `Login.tsx`.
+
+## Dashboard and scan page conventions
+
+- **Tables:** always wrapped in `overflow-x-auto` with a min width on the `<table>` (see `RecentScansTable`); History reuses it. Row click goes to the dedicated `/history/:id` route (no modal).
+- **Loading / empty / error:** `Skeleton` (+ labelled `role="status"` wrapper), `EmptyState`, `ErrorState` ("Try again"); data is loaded with `useFetch` and an `api.ts` helper.
+- **Confidence colours** (`ConfidenceBar`) are presentational only; logic uses the API's `is_confident`.
+- **Upload validation** (`utils/fileValidation.ts`) is UX only; the backend is authoritative. Preview object URLs are revoked on replace, clear and unmount.
+
+## Scan → result → feedback flow
+
+- **Analyze:** `NewScan` posts `FormData` (`file`) to `/predict`, shows `Analyzing` for the real request duration, then navigates to `/scan/result/:id` with the prediction in router state. A failure shows the backend `detail` with "Try again" / "Start over". Leaving the page mid-request does not redirect on completion.
+- **Result:** `pages/Result.tsx` is shared by `/scan/result/:id` and `/history/:id`. `usePrediction` uses router state when it matches the id, otherwise fetches (so refresh works). The low-confidence banner keys only off `is_confident`. "Healthy plant" is derived from `disease === "Healthy"` because the Prediction contract has no `is_healthy` field.
+- **Feedback:** `FeedbackControl` posts to `/predictions/:id/feedback`; a 409 (already submitted) locks the control.
+- **Print:** `@media print` in `index.css` hides the navbar and `.no-print` elements and expands every accordion.
+- **Demo tools** (`components/DemoTools.tsx`, mock mode only) toggle a simulated server error for the next scan. Delete the file and its one use in `NewScan.tsx` to remove it.
