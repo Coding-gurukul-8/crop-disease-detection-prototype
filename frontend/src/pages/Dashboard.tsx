@@ -1,4 +1,7 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { AlertIcon, CheckCircleIcon, ScanIcon } from '@/components/icons'
+import Reveal from '@/components/motion/Reveal'
+import Stagger from '@/components/motion/Stagger'
 import RecentScansTable from '@/components/RecentScansTable'
 import StatsCard from '@/components/StatsCard'
 import Avatar from '@/components/ui/Avatar'
@@ -15,11 +18,12 @@ import { fetchStats } from '@/services/api'
  * profile), so Dashboard makes no /users/me call. Stats and recent scans load independently.
  */
 export default function Dashboard() {
+  useDocumentTitle('Dashboard — CropCare')
   const { user } = useAuth()
   const { state: stats, reload: reloadStats } = useFetch(fetchStats)
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 items-center gap-4">
           <Avatar photoUrl={user?.profile_photo_url} name={user?.name ?? ''} size="md" />
@@ -50,11 +54,11 @@ export default function Dashboard() {
           </Card>
         )}
         {stats.status === 'success' && (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <StatsCard label="Total Scans" value={stats.data.total_scans} icon={<ScanIcon />} />
             <StatsCard label="Diseases Detected" value={stats.data.diseases_detected} icon={<AlertIcon />} />
             <StatsCard label="Healthy Confirmed" value={stats.data.healthy_confirmed} icon={<CheckCircleIcon />} />
-          </div>
+          </Stagger>
         )}
       </section>
 
@@ -67,7 +71,9 @@ export default function Dashboard() {
             View all
           </Button>
         </div>
-        <RecentScansTable />
+        <Reveal>
+          <RecentScansTable />
+        </Reveal>
       </section>
     </div>
   )

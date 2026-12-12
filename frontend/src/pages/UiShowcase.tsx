@@ -1,4 +1,7 @@
+import OverlayShowcase from '@/components/OverlayShowcase'
+import TokenSwatches from '@/components/TokenSwatches'
 // TEMPORARY showcase for Prompt 3 (route /__ui). Removed when the real pages land.
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useState } from 'react'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
@@ -116,6 +119,7 @@ function ApiPlayground() {
 }
 
 export default function UiShowcase() {
+  useDocumentTitle('UI showcase — CropCare')
   const [twoHoursAgo] = useState(() => new Date(Date.now() - 2 * 3_600_000).toISOString())
   const [clicks, setClicks] = useState(0)
   const [disabledClicks, setDisabledClicks] = useState(0)
@@ -226,6 +230,8 @@ export default function UiShowcase() {
         <span>{formatDate('2026-12-12T10:00:00Z')}</span>
         <span>{timeAgo(twoHoursAgo)}</span>
       </Section>
+      <OverlayShowcase />
+      <TokenSwatches />
     </main>
   )
 }

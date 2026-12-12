@@ -105,3 +105,12 @@ export interface HistoryParams {
 
 export type SortBy = 'created_at' | 'confidence'
 export type SortOrder = 'asc' | 'desc'
+
+export interface AppNotification {
+  id: number
+  type: 'scan' | 'weather' | 'tip' | 'system'
+  title: string
+  body: string
+  created_at: string
+  read: boolean
+}

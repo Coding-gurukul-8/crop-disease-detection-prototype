@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Outlet } from 'react-router-dom'
+import PageTransition from '@/components/motion/PageTransition'
 import Navbar from '@/components/Navbar'
 
 interface LayoutProps {
@@ -13,10 +13,12 @@ interface LayoutProps {
  */
 export default function Layout({ header = <Navbar /> }: LayoutProps) {
   return (
-    <div className="min-h-screen bg-neutral-50">
+    <div className="flex-1 bg-surface-muted">
       {header}
+      {/* Reserved for the offline banner and status messages (P51). */}
+      <div data-slot="status-bar" />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        <Outlet />
+        <PageTransition />
       </main>
     </div>
   )

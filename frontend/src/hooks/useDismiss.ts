@@ -9,7 +9,12 @@ export function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, 
       if (event.target instanceof Node && ref.current && !ref.current.contains(event.target)) onDismiss()
     }
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onDismiss()
+      if (event.key !== 'Escape') return
+      // Don't strand keyboard users: send focus back to the button that opened the panel.
+      if (ref.current?.contains(document.activeElement)) {
+        ref.current.querySelector<HTMLElement>('[aria-expanded="true"]')?.focus()
+      }
+      onDismiss()
     }
 
     document.addEventListener('pointerdown', handlePointerDown)

@@ -1,3 +1,7 @@
+import { MotionConfig } from 'framer-motion'
+import ScrollToTop from '@/components/motion/ScrollToTop'
+import DemoBanner from '@/components/DemoBanner'
+import ErrorBoundary from '@/components/ErrorBoundary'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import Layout from '@/components/Layout'
 import ProtectedRoute from '@/components/ProtectedRoute'
@@ -23,39 +27,47 @@ function RootRedirect() {
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <ToastHost />
-      <Routes>
-        <Route path="/" element={<RootRedirect />} />
+    <ErrorBoundary>
+      <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <ToastHost />
+        <div className="flex min-h-screen flex-col">
+          <DemoBanner />
+          <Routes>
+            <Route path="/" element={<RootRedirect />} />
 
-        {/* Logged-out only */}
-        <Route element={<PublicOnlyRoute />}>
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-        </Route>
+            {/* Logged-out only */}
+            <Route element={<PublicOnlyRoute />}>
+              <Route path="/login" element={<Login />} />
+              <Route path="/signup" element={<Signup />} />
+            </Route>
 
-        {/* Logged-in only: ProtectedRoute -> Layout (the single Navbar) -> page */}
-        <Route element={<ProtectedRoute />}>
-          <Route element={<Layout />}>
-            <Route path="/dashboard" element={<Dashboard />} />
-            <Route path="/scan" element={<NewScan />} />
-            <Route path="/scan/result/:id" element={<Result />} />
-            <Route path="/history" element={<History />} />
-            <Route path="/history/:id" element={<Result />} />
-            <Route path="/profile" element={<Profile />} />
-          </Route>
-        </Route>
+            {/* Logged-in only: ProtectedRoute -> Layout (the single Navbar) -> page */}
+            <Route element={<ProtectedRoute />}>
+              <Route element={<Layout />}>
+                <Route path="/dashboard" element={<Dashboard />} />
+                <Route path="/scan" element={<NewScan />} />
+                <Route path="/scan/result/:id" element={<Result />} />
+                <Route path="/history" element={<History />} />
+                <Route path="/history/:id" element={<Result />} />
+                <Route path="/profile" element={<Profile />} />
+              </Route>
+            </Route>
 
-        {/* Public, but shows the full Navbar when logged in (see PublicLayout) */}
-        <Route element={<PublicLayout />}>
-          <Route path="/about" element={<About />} />
-        </Route>
+            {/* Public, but shows the full Navbar when logged in (see PublicLayout) */}
+            <Route element={<PublicLayout />}>
+              <Route path="/about" element={<About />} />
+            </Route>
 
-        {/* Dev-only component/API playground (removed from production builds) */}
-        {import.meta.env.DEV && <Route path="/__ui" element={<UiShowcase />} />}
+            {/* Dev-only component/API playground (removed from production builds) */}
+            {import.meta.env.DEV && <Route path="/__ui" element={<UiShowcase />} />}
 
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </BrowserRouter>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+      </MotionConfig>
+    </ErrorBoundary>
   )
 }

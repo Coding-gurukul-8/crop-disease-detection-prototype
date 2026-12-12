@@ -49,3 +49,9 @@ Design tokens are documented in `src/DESIGN_TOKENS.md`. The full build plan is i
 - **Empty states:** when filters return nothing, an unfiltered request decides between "No scans yet" and "No scans match your current filters".
 - **Profile:** name is required; phone and location are optional. A non-empty phone must match `^[0-9+\-\s]{7,15}$`. Save and photo upload are never allowed to run at the same time.
 - **About:** copy lives in `src/content/aboutContent.ts`. Replace the `PLACEHOLDER_*` values after training and the prototype notice hides itself.
+
+## Demo and QA
+
+See `DEMO_SCRIPT.md`, `KNOWN_ISSUES.md`, `RESPONSIVE_NOTES.md` and `API_CONTRACT.md`.
+
+Production build (gzip): JS 71.9 kB, CSS 4.7 kB, plus mock chunks of 6.1 kB.

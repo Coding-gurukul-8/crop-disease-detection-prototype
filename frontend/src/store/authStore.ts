@@ -1,5 +1,6 @@
+import { safeLocalStorage } from '@/utils/safeStorage'
 import { create } from 'zustand'
-import { persist } from 'zustand/middleware'
+import { createJSONStorage, persist } from 'zustand/middleware'
 import type { UserProfile } from '@/types'
 
 interface AuthState {
@@ -30,6 +31,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: 'crop-disease-auth',
+      storage: createJSONStorage(() => safeLocalStorage),
       partialize: (state) => ({
         user: state.user,
         token: state.token,

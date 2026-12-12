@@ -1,3 +1,5 @@
+import Tooltip from '@/components/ui/Tooltip'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import Analyzing from '@/components/Analyzing'
@@ -26,6 +28,7 @@ const TIPS = [
 ]
 
 export default function NewScan() {
+  useDocumentTitle('New scan — CropCare')
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [selection, setSelection] = useState<Selection | null>(null)
@@ -120,16 +123,16 @@ export default function NewScan() {
   return (
     <div>
       <h1 className="text-2xl font-bold">New scan</h1>
-      <p className="mt-1 text-neutral-600">Upload a photo of a crop leaf to check it for disease.</p>
+      <p className="mt-1 text-ink-muted">Upload a photo of a crop leaf to check it for disease.</p>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
           {error && <ErrorBanner message={error} />}
 
           {selection ? (
             <Card>
               <img src={selection.previewUrl} alt="Selected leaf preview" className="mx-auto max-h-96 w-full rounded-lg object-contain" />
-              <p className="mt-3 break-all text-sm text-neutral-600">
+              <p className="mt-3 break-all text-sm text-ink-muted">
                 {selection.file.name} · {formatFileSize(selection.file.size)}
               </p>
               {scanError ? (
@@ -161,13 +164,13 @@ export default function NewScan() {
               }}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
-              className={`flex cursor-pointer flex-col items-center rounded-card border-2 border-dashed px-4 py-12 text-center transition-colors ${dragging ? 'border-primary-600 bg-primary-50' : 'border-neutral-300 bg-white hover:border-primary-400'}`}
+              className={`flex cursor-pointer flex-col items-center rounded-card border-2 border-dashed px-4 py-12 text-center transition-colors ${dragging ? 'border-primary-600 bg-primary-50 dark:bg-primary-500/15' : 'border-line-strong bg-surface hover:border-primary-400'}`}
             >
-              <UploadIcon className="h-10 w-10 text-primary-600" />
-              <p className="mt-3 hidden text-base font-medium text-neutral-800 md:block">
+              <UploadIcon className="h-10 w-10 text-primary-600 dark:text-primary-300" />
+              <p className="mt-3 hidden text-base font-medium text-ink md:block">
                 Drag and drop a leaf photo here, or click to browse
               </p>
-              <p className="mt-1 text-sm text-neutral-600">JPEG, PNG or WEBP</p>
+              <p className="mt-1 text-sm text-ink-muted">JPEG, PNG or WEBP</p>
               <div className="mt-5 w-full sm:w-auto">
                 <Button size="lg" fullWidth>
                   Choose a photo
@@ -179,10 +182,11 @@ export default function NewScan() {
           <input ref={inputRef} type="file" name="file" accept={ALLOWED_IMAGE_TYPES.join(',')} onChange={handleInputChange} className="hidden" />
 
           <div>
-            <Button variant="secondary" disabled>
-              Open Camera
-            </Button>
-            <p className="mt-1 text-sm text-neutral-500">Camera capture coming soon</p>
+            <Tooltip content="Camera capture coming soon" focusable>
+              <Button variant="secondary" disabled>
+                Open Camera
+              </Button>
+            </Tooltip>
           </div>
         </div>
 
@@ -190,8 +194,8 @@ export default function NewScan() {
           <h2 className="text-lg font-semibold">Tips for a good photo</h2>
           <ul className="mt-3 space-y-2">
             {TIPS.map((tip) => (
-              <li key={tip} className="flex items-start gap-2 text-sm text-neutral-700">
-                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600" />
+              <li key={tip} className="flex items-start gap-2 text-sm text-ink-muted">
+                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-primary-600 dark:text-primary-300" />
                 {tip}
               </li>
             ))}
@@ -199,7 +203,11 @@ export default function NewScan() {
         </Card>
       </div>
 
-      {USE_MOCK && <DemoTools />}
+      {USE_MOCK && (
+        <div className="mt-6">
+          <DemoTools />
+        </div>
+      )}
     </div>
   )
 }

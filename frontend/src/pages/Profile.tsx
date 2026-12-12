@@ -1,3 +1,6 @@
+import DemoTools from '@/components/DemoTools'
+import { USE_MOCK } from '@/services/api'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useState, type ReactNode } from 'react'
 import ProfileForm from '@/components/ProfileForm'
 import ProfilePhoto from '@/components/ProfilePhoto'
@@ -9,16 +12,17 @@ import { formatDate } from '@/utils/format'
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div>
-      <dt className="text-sm text-neutral-600">{label}</dt>
-      <dd className="mt-1 break-words text-neutral-900">{children}</dd>
+      <dt className="text-sm text-ink-muted">{label}</dt>
+      <dd className="mt-1 break-words text-ink">{children}</dd>
     </div>
   )
 }
 
-const notSet = <span className="italic text-neutral-500">Not set</span>
+const notSet = <span className="italic text-ink-muted">Not set</span>
 
 /** Reads from authStore.user, so saves and uploads show here and in the Navbar at once. */
 export default function Profile() {
+  useDocumentTitle('Profile — CropCare')
   const { user } = useAuth()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -27,15 +31,15 @@ export default function Profile() {
   if (!user) return null
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-6">
       <h1 className="text-2xl font-bold">Profile</h1>
       <Card className="space-y-6">
         <div className="flex flex-col items-center gap-4 sm:flex-row">
           <ProfilePhoto user={user} disabled={saving} uploading={uploading} onUploadingChange={setUploading} />
           <div className="min-w-0 text-center sm:text-left">
-            <p className="break-words text-xl font-semibold text-neutral-900">{user.name}</p>
-            <p className="break-all text-neutral-700">{user.email}</p>
-            <p className="text-xs text-neutral-500">Email cannot be changed</p>
+            <p className="break-words text-xl font-semibold text-ink">{user.name}</p>
+            <p className="break-all text-ink-muted">{user.email}</p>
+            <p className="text-xs text-ink-muted">Email cannot be changed</p>
           </div>
         </div>
 
@@ -52,7 +56,7 @@ export default function Profile() {
                 ) : (
                   <span className="flex flex-wrap gap-2">
                     {user.preferred_crops.map((crop) => (
-                      <span key={crop} className="rounded-full bg-primary-100 px-3 py-1 text-sm font-medium text-primary-800">
+                      <span key={crop} className="rounded-full bg-primary-100 dark:bg-primary-500/20 px-3 py-1 text-sm font-medium text-primary-800 dark:text-primary-200">
                         {crop}
                       </span>
                     ))}
@@ -66,11 +70,12 @@ export default function Profile() {
           </>
         )}
 
-        <div className="border-t border-neutral-200 pt-4 text-sm text-neutral-500">
+        <div className="border-t border-line pt-4 text-sm text-ink-muted">
           <p>Member since {formatDate(user.created_at)}</p>
           <p>{user.last_login_at ? `Last login: ${formatDate(user.last_login_at)}` : 'This is your first login'}</p>
         </div>
       </Card>
+      {USE_MOCK && <DemoTools />}
     </div>
   )
 }

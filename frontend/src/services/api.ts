@@ -2,7 +2,7 @@
 // VITE_USE_MOCK=true  -> requests are answered by the in-browser mock (services/mock/mockApi.ts)
 // VITE_USE_MOCK=false -> requests go to the real backend at VITE_API_BASE_URL
 import { useAuthStore } from '@/store/authStore'
-import type {
+import type { AppNotification,
   Disease,
   FeedbackCreate,
   FeedbackOut,
@@ -157,6 +157,15 @@ export function uploadProfilePhoto(file: File): Promise<UserProfile> {
   return apiPostFormData<UserProfile>('/users/me/photo', formData)
 }
 
+// ---------- Prototype only ----------
+
+/** Restores the seeded demo data (mock mode only). */
+export async function resetDemoData(): Promise<void> {
+  if (!USE_MOCK) return
+  const { resetMockDb } = await import('@/services/mock/mockDb')
+  resetMockDb()
+}
+
 // ---------- Data helpers ----------
 
 export const fetchStats = (): Promise<UserStats> => apiGet<UserStats>('/users/me/stats')
@@ -176,3 +185,7 @@ export const fetchDiseases = (): Promise<Disease[]> => apiGet<Disease[]>('/disea
 
 export const submitFeedback = (predictionId: number, body: FeedbackCreate): Promise<FeedbackOut> =>
   apiPost<FeedbackOut>(`/predictions/${predictionId}/feedback`, body)
+
+export const fetchNotifications = (): Promise<AppNotification[]> => apiGet<AppNotification[]>('/notifications')
+export const markNotificationRead = (id: number): Promise<unknown> => apiPost(`/notifications/${id}/read`, {})
+export const markAllNotificationsRead = (): Promise<unknown> => apiPost('/notifications/read-all', {})

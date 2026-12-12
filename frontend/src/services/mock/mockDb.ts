@@ -1,4 +1,5 @@
 // Tiny persistent "database" over localStorage for the prototype. Only mockApi.ts and api.ts use this.
+import { safeLocalStorage } from '@/utils/safeStorage'
 import type { Prediction, UserProfile } from '@/types'
 import { buildDemoUser, buildSeedPredictions } from '@/services/mock/seed'
 
@@ -27,19 +28,20 @@ const FEEDBACK_KEY = 'cropcare-mock-feedback'
 
 function read<T>(key: string): T | null {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = safeLocalStorage.getItem(key)
     return raw ? (JSON.parse(raw) as T) : null
   } catch {
     return null
   }
 }
 
-/** Throws if storage is full/unavailable — callers decide how to degrade. */
+/** Never throws: falls back to memory when storage is full or disabled. */
 function write<T>(key: string, value: T): void {
-  localStorage.setItem(key, JSON.stringify(value))
+  safeLocalStorage.setItem(key, JSON.stringify(value))
 }
 
 export function resetMockDb(): void {
+  safeLocalStorage.removeItem('cropcare-mock-notifications')
   const now = Date.now()
   write<StoredUser[]>(USERS_KEY, [buildDemoUser(now)])
   write<StoredPrediction[]>(PREDICTIONS_KEY, buildSeedPredictions(now))

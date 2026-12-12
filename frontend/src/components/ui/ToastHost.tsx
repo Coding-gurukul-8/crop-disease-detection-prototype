@@ -1,43 +1,59 @@
+import { AnimatePresence, motion } from 'framer-motion'
+import { CircleAlert, CircleCheck, Info, LoaderCircle } from 'lucide-react'
+import { useState } from 'react'
 import Button from '@/components/ui/Button'
-import { useToastStore, type ToastType } from '@/store/toastStore'
+import Icon from '@/components/ui/Icon'
+import { useToastStore, type Toast, type ToastType } from '@/store/toastStore'
+import { cn } from '@/utils/cn'
+import { slideInRight } from '@/utils/motion'
 
-const toneClasses: Record<ToastType, string> = {
-  success: 'border-primary-300 bg-primary-50 text-primary-800',
-  error: 'border-danger-500 bg-danger-50 text-danger-700',
-  info: 'border-info bg-white text-neutral-800',
+const tones: Record<ToastType, { icon: typeof Info; color: string }> = {
+  success: { icon: CircleCheck, color: 'text-primary-700 dark:text-primary-300' },
+  error: { icon: CircleAlert, color: 'text-danger-700 dark:text-danger-500' },
+  info: { icon: Info, color: 'text-info dark:text-ink' },
+  loading: { icon: LoaderCircle, color: 'text-ink-muted' },
 }
 
-/**
- * Renders every active toast. Mounted exactly once in App.tsx.
- * The live region stays in the DOM even when empty so screen readers announce new toasts.
- */
-export default function ToastHost() {
-  const toasts = useToastStore((state) => state.toasts)
-  const dismissToast = useToastStore((state) => state.dismissToast)
+function ToastItem({ toast }: { toast: Toast }) {
+  const { dismissToast, pauseToast, resumeToast } = useToastStore.getState()
+  const [paused, setPaused] = useState(false)
+  const tone = tones[toast.type]
+  const pause = () => {
+    setPaused(true)
+    pauseToast(toast.id)
+  }
+  const resume = () => {
+    setPaused(false)
+    resumeToast(toast.id)
+  }
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="no-print pointer-events-none fixed inset-x-4 top-4 z-50 mx-auto flex max-w-sm flex-col gap-2 sm:inset-x-auto sm:right-4 sm:mx-0 sm:w-96"
-    >
-      {toasts.map((toast) => (
-        <div
-          key={toast.id}
-          className={`pointer-events-auto flex items-start justify-between gap-2 rounded-card border py-1 pl-4 pr-1 shadow-card ${toneClasses[toast.type]}`}
-        >
-          <p className="py-2.5 text-sm font-medium">{toast.message}</p>
-          <Button
-            variant="ghost"
-            size="sm"
-            ariaLabel="Dismiss notification"
-            className="min-h-11 min-w-11 shrink-0 !text-lg !leading-none"
-            onClick={() => dismissToast(toast.id)}
-          >
-            ×
-          </Button>
-        </div>
-      ))}
+    <motion.div layout variants={slideInRight} initial="hidden" animate="visible" exit="exit" onMouseEnter={pause} onMouseLeave={resume} onFocus={pause} onBlur={resume} className="pointer-events-auto relative flex items-center gap-3 overflow-hidden rounded-card border border-line bg-surface-overlay py-1 pl-4 pr-1 text-ink shadow-lift">
+      <Icon icon={tone.icon} className={cn(tone.color, toast.type === 'loading' && 'motion-safe:animate-spin')} />
+      <p className="flex-1 py-2.5 text-sm font-medium">{toast.message}</p>
+      {toast.action && (
+        <Button variant="secondary" size="sm" onClick={() => { toast.action?.onClick(); dismissToast(toast.id) }}>
+          {toast.action.label}
+        </Button>
+      )}
+      <Button variant="ghost" size="sm" ariaLabel="Dismiss notification" onClick={() => dismissToast(toast.id)}>×</Button>
+      {toast.duration > 0 && (
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1 origin-left bg-primary-500 motion-safe:animate-toast-progress motion-reduce:hidden" style={{ animationDuration: `${toast.duration}ms`, animationPlayState: paused ? 'paused' : 'running' }} />
+      )}
+    </motion.div>
+  )
+}
+
+/** Mounted exactly once in App.tsx. The live region stays in the DOM so new toasts are announced. */
+export default function ToastHost() {
+  const toasts = useToastStore((state) => state.toasts)
+  return (
+    <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-sm flex-col gap-2 sm:inset-x-auto sm:right-4 sm:mx-0 sm:w-96">
+      <AnimatePresence>
+        {toasts.map((item) => (
+          <ToastItem key={item.id} toast={item} />
+        ))}
+      </AnimatePresence>
     </div>
   )
 }

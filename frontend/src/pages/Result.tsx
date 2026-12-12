@@ -5,12 +5,13 @@ import PredictionDetail from '@/components/PredictionDetail'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import ErrorState from '@/components/ui/ErrorState'
-import Spinner from '@/components/ui/Spinner'
+import Skeleton, { SkeletonCard } from '@/components/ui/Skeleton'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { usePrediction } from '@/hooks/usePrediction'
 import { getRouterPrediction } from '@/utils/navigation'
 
 function ResultError({ message, onRetry }: { message: string; onRetry?: () => void }) {
+  useDocumentTitle(`${message} — CropCare`)
   return (
     <Card>
       <ErrorState message={message} onRetry={onRetry}>
@@ -33,8 +34,9 @@ function ResultView({ id }: { id: number }) {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
+      <div role="status" aria-label="Loading result" className="grid gap-6 md:grid-cols-result">
+        <Skeleton className="h-64 w-full" />
+        <SkeletonCard className="h-64" />
       </div>
     )
   }

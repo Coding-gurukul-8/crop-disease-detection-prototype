@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AuthCard from '@/components/AuthCard'
@@ -39,6 +40,7 @@ function validate(values: SignupValues): SignupErrors {
 }
 
 export default function Signup() {
+  useDocumentTitle('Sign up — CropCare')
   const location = useLocation()
   const completeAuth = useCompleteAuth()
 
@@ -119,7 +121,7 @@ export default function Signup() {
           value={values.password}
           onChange={edit('password')}
           error={errors.password}
-          placeholder="At least 8 characters, with a letter and a number"
+          placeholder="8+ characters, letters and numbers"
           autoComplete="new-password"
           required
         />
@@ -138,7 +140,7 @@ export default function Signup() {
         {serverError && (
           <ErrorBanner message={serverError.message}>
             {serverError.code === 'EMAIL_ALREADY_EXISTS' && (
-              <Link to="/login" state={location.state} className="mt-1 inline-block font-medium underline">
+              <Link to="/login" state={location.state} className="mt-1 inline-flex min-h-11 items-center font-medium underline">
                 Log in instead
               </Link>
             )}
@@ -149,9 +151,9 @@ export default function Signup() {
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-sm text-neutral-600">
+      <p className="mt-5 text-center text-sm text-ink-muted">
         Already have an account?{' '}
-        <Link to="/login" state={location.state} className="font-medium text-primary-700 underline">
+        <Link to="/login" state={location.state} className="inline-flex min-h-11 items-center px-1 font-medium text-primary-700 dark:text-primary-300 underline">
           Log in
         </Link>
       </p>

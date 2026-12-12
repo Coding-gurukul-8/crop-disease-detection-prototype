@@ -1,9 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: "class",
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
+        surface: { DEFAULT: "rgb(var(--surface) / <alpha-value>)", muted: "rgb(var(--surface-muted) / <alpha-value>)", raised: "rgb(var(--surface-raised) / <alpha-value>)", overlay: "rgb(var(--surface-overlay) / <alpha-value>)" },
+        ink: { DEFAULT: "rgb(var(--ink) / <alpha-value>)", muted: "rgb(var(--ink-muted) / <alpha-value>)", subtle: "rgb(var(--ink-subtle) / <alpha-value>)", inverse: "rgb(var(--ink-inverse) / <alpha-value>)" },
+        line: { DEFAULT: "rgb(var(--line) / <alpha-value>)", strong: "rgb(var(--line-strong) / <alpha-value>)" },
         primary: {
           50: "#ECF8F1",
           100: "#D8F3DC",
@@ -36,8 +40,41 @@ export default {
       fontFamily: {
         sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
-      borderRadius: { card: "0.75rem" },
+      minWidth: { table: "36rem" },
+      minHeight: { half: "50vh" },
+      gridTemplateColumns: { result: "16rem minmax(0, 1fr)" },
+      borderRadius: { card: "0.75rem", xl2: "1.25rem", pill: "9999px" },
+      maxWidth: { page: "80rem" },
+      backgroundImage: {
+        "hero-gradient": "linear-gradient(135deg, #1B4332, #40916C)",
+        "leaf-gradient": "linear-gradient(180deg, #ECF8F1, #FFFFFF)",
+        mesh: "radial-gradient(at 20% 20%, rgba(149,213,178,.35), transparent 55%), radial-gradient(at 80% 0%, rgba(216,243,220,.45), transparent 50%), radial-gradient(at 70% 90%, rgba(149,213,178,.2), transparent 55%)",
+      },
+      keyframes: {
+        "toast-progress": { to: { transform: "scaleX(0)" } },
+        shimmer: { "50%": { opacity: "0.45" } },
+        float: { "50%": { transform: "translateY(-6px)" } },
+        "scan-line": { from: { top: "0%" }, to: { top: "100%" } },
+        "pulse-ring": { from: { boxShadow: "0 0 0 0 rgba(82,183,136,.5)" }, to: { boxShadow: "0 0 0 12px rgba(82,183,136,0)" } },
+        marquee: { to: { transform: "translateX(-50%)" } },
+        "fade-up": { from: { opacity: "0", transform: "translateY(8px)" } },
+        "gauge-fill": { from: { strokeDashoffset: "var(--gauge-length, 100)" } },
+      },
+      animation: {
+        "toast-progress": "toast-progress linear forwards",
+        shimmer: "shimmer 1.6s ease-in-out infinite",
+        float: "float 4s ease-in-out infinite",
+        "scan-line": "scan-line 2s ease-in-out infinite alternate",
+        "pulse-ring": "pulse-ring 1.5s ease-out infinite",
+        marquee: "marquee 30s linear infinite",
+        "fade-up": "fade-up 200ms ease-out both",
+        "gauge-fill": "gauge-fill 800ms ease-out both",
+      },
       boxShadow: {
+        soft: "0 2px 12px rgba(8,28,21,0.06)",
+        lift: "0 12px 28px rgba(8,28,21,0.12)",
+        glow: "0 0 0 4px rgba(82,183,136,.25)",
+        "inner-line": "inset 0 0 0 1px rgb(var(--line))",
         card: "0 1px 3px rgba(8,28,21,0.08), 0 1px 2px rgba(8,28,21,0.04)",
       },
     },

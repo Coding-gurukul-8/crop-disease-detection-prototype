@@ -1,7 +1,11 @@
+import NotificationBell from '@/components/NotificationBell'
+import { AnimatePresence, motion } from 'framer-motion'
+import { scaleIn } from '@/utils/motion'
 import { useCallback, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import Logo from '@/components/Logo'
+import Logo from '@/components/brand/Logo'
 import Avatar from '@/components/ui/Avatar'
+import ThemeToggle from '@/components/ui/ThemeToggle'
 import Button from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 import { useDismiss } from '@/hooks/useDismiss'
@@ -19,7 +23,7 @@ const NAV_ITEMS = [
 const navLinkClass =
   (block: boolean) =>
   ({ isActive }: { isActive: boolean }) =>
-    `flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${block ? 'w-full' : ''} ${isActive ? 'bg-primary-50 text-primary-800' : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900'}`
+    `flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 ${block ? 'w-full' : ''} ${isActive ? 'bg-primary-50 dark:bg-primary-500/15 text-primary-800 dark:text-primary-200' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'}`
 
 /** The one navbar for every authenticated page. Rendered only by Layout. */
 export default function Navbar() {
@@ -40,10 +44,10 @@ export default function Navbar() {
   const name = user?.name ?? ''
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-30 border-b border-neutral-200 bg-white">
+    <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
-          <Link to="/dashboard" aria-label="CropCare home" className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
+          <Link to="/dashboard" aria-label="CropCare home" className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
             <Logo />
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -56,6 +60,8 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1">
+          <NotificationBell />
+          <ThemeToggle />
           <div ref={menuRef} className="relative">
             <Button
               variant="ghost"
@@ -70,11 +76,12 @@ export default function Navbar() {
             >
               <Avatar photoUrl={user?.profile_photo_url} name={name} size="sm" />
             </Button>
+            <AnimatePresence>
             {menuOpen && (
-              <div id="account-menu" className="absolute right-0 z-40 mt-2 w-56 rounded-card border border-neutral-200 bg-white p-2 shadow-card">
-                <div className="border-b border-neutral-200 px-3 pb-2 pt-1">
-                  <p className="truncate text-sm font-semibold text-neutral-900">{name}</p>
-                  <p className="truncate text-xs text-neutral-600">{user?.email}</p>
+              <motion.div key="menu" variants={scaleIn} initial="hidden" animate="visible" exit="exit" id="account-menu" className="absolute right-0 z-40 origin-top-right mt-2 w-56 rounded-card border border-line bg-surface p-2 shadow-card">
+                <div className="border-b border-line px-3 pb-2 pt-1">
+                  <p className="truncate text-sm font-semibold text-ink">{name}</p>
+                  <p className="truncate text-xs text-ink-muted">{user?.email}</p>
                 </div>
                 <div className="mt-2 flex flex-col gap-1">
                   <Button variant="ghost" fullWidth to="/profile" className="!justify-start" onClick={closeMenu}>
@@ -92,8 +99,9 @@ export default function Navbar() {
                     Logout
                   </Button>
                 </div>
-              </div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
 
           <div className="md:hidden">
@@ -117,7 +125,7 @@ export default function Navbar() {
       </div>
 
       {mobileOpen && (
-        <nav id="mobile-menu" aria-label="Mobile" className="border-t border-neutral-200 bg-white px-4 py-2 md:hidden">
+        <nav id="mobile-menu" aria-label="Mobile" className="border-t border-line bg-surface px-4 py-2 md:hidden">
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass(true)} onClick={closeMobile}>

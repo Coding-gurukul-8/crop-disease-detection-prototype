@@ -1,4 +1,6 @@
 import Button from '@/components/ui/Button'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorState from '@/components/ui/ErrorState'
 import Spinner from '@/components/ui/Spinner'
 import { useFetch } from '@/hooks/useFetch'
 import { fetchDiseases } from '@/services/api'
@@ -16,9 +18,9 @@ export default function CropMultiSelect({ selected, onChange }: CropMultiSelectP
 
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1 text-sm font-medium text-neutral-700">Preferred crops</legend>
+      <legend className="mb-1 text-sm font-medium text-ink-muted">Preferred crops</legend>
       <div className="flex flex-wrap gap-2">
-        {selected.length === 0 && <p className="text-sm text-neutral-600">None selected</p>}
+        {selected.length === 0 && <p className="text-sm text-ink-muted">None selected</p>}
         {selected.map((crop) => (
           <Button key={crop} size="sm" ariaLabel={`Remove ${crop}`} onClick={() => onChange(selected.filter((c) => c !== crop))}>
             {crop} <span aria-hidden="true" className="ml-2">×</span>
@@ -26,14 +28,8 @@ export default function CropMultiSelect({ selected, onChange }: CropMultiSelectP
         ))}
       </div>
       {state.status === 'loading' && <Spinner size="sm" />}
-      {state.status === 'error' && (
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm text-danger-700">{state.message}</p>
-          <Button variant="ghost" size="sm" onClick={reload}>
-            Try again
-          </Button>
-        </div>
-      )}
+      {state.status === 'error' && <ErrorState message={state.message} onRetry={reload} />}
+      {state.status === 'success' && state.data.length === 0 && <EmptyState title="No crops available yet" />}
       <div className="flex flex-wrap gap-2">
         {available.map((crop) => (
           <Button key={crop} variant="secondary" size="sm" ariaLabel={`Add ${crop}`} onClick={() => onChange([...selected, crop])}>

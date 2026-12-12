@@ -52,3 +52,20 @@ Single source of truth for CropCare's look. Defined in `tailwind.config.js`; use
 
 ## Contrast rule
 White text is allowed on **primary-700 / 800 / 900 only**. `primary-600` is for large text and icons. Body text on white uses **neutral-700 or darker**.
+
+## v2
+
+- `surface`, `surface-muted`, `surface-raised`, `surface-overlay`: card, page, raised and popover backgrounds.
+- `ink`, `ink-muted`, `ink-subtle`, `ink-inverse`: primary, secondary, hint and reversed text.
+- `line`, `line-strong`: borders and dividers. All of the above swap values under `.dark`.
+- `shadow-soft`, `shadow-lift`, `shadow-glow`, `shadow-inner-line`: resting, hover, focus emphasis, inset border.
+- `bg-hero-gradient`, `bg-leaf-gradient`, `bg-mesh`: hero, light wash, decorative backdrop.
+- `animate-shimmer`, `float`, `scan-line`, `pulse-ring`, `marquee`, `fade-up`, `gauge-fill`: loading, decoration, scan effect, attention, ticker, entrance, gauge.
+- `rounded-xl2`, `rounded-pill`, `max-w-page`.
+
+## Motion
+
+- framer-motion only, via presets in `utils/motion.ts`. Durations 150-300 ms, ease-out.
+- No looping animation except spinners and scan effects.
+- Reduced motion: `MotionConfig` removes transforms; CSS movement uses `motion-safe:`.
+- Lists animate at most 8 rows.

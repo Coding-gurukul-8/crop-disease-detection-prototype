@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import AuthCard from '@/components/AuthCard'
@@ -18,6 +19,7 @@ interface LoginErrors {
 const PROFILE_LOAD_ERROR: FormError = { message: 'We could not load your profile. Please try again.', code: null, status: null }
 
 export default function Login() {
+  useDocumentTitle('Log in — CropCare')
   const location = useLocation()
   const completeAuth = useCompleteAuth()
 
@@ -105,9 +107,9 @@ export default function Login() {
 
       {USE_MOCK && <DemoAccountHint onUse={fillDemoAccount} />}
 
-      <p className="mt-5 text-center text-sm text-neutral-600">
+      <p className="mt-5 text-center text-sm text-ink-muted">
         Don&rsquo;t have an account?{' '}
-        <Link to="/signup" state={location.state} className="font-medium text-primary-700 underline">
+        <Link to="/signup" state={location.state} className="inline-flex min-h-11 items-center px-1 font-medium text-primary-700 dark:text-primary-300 underline">
           Sign up
         </Link>
       </p>

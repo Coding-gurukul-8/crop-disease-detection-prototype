@@ -3,8 +3,30 @@
 @tailwind utilities;
 
 @layer base {
+  /* RGB channels so Tailwind alpha modifiers work. */
+  :root {
+    color-scheme: light;
+    --surface: 255 255 255; --surface-muted: 248 250 249; --surface-raised: 255 255 255; --surface-overlay: 255 255 255;
+    --ink: 35 43 39; --ink-muted: 75 86 80; --ink-subtle: 154 165 160; --ink-inverse: 255 255 255;
+    --line: 227 232 229; --line-strong: 205 213 208;
+  }
+  /* Contrast on --surface: ink about 14:1, ink-muted about 7:1. */
+  .dark {
+    color-scheme: dark;
+    --surface: 16 28 22; --surface-muted: 11 20 16; --surface-raised: 22 37 30; --surface-overlay: 22 37 30;
+    --ink: 232 241 236; --ink-muted: 159 179 168; --ink-subtle: 120 140 130; --ink-inverse: 11 20 16;
+    --line: 36 53 44; --line-strong: 58 80 68;
+  }
+  ::selection { @apply bg-primary-300 text-primary-900; }
+  ::placeholder { color: rgb(var(--ink-subtle)); }
+  input, select, textarea { @apply bg-surface text-ink; }
+  .dark img { @apply ring-1 ring-line; }
+  @media (prefers-reduced-motion: no-preference) {
+    body, header, main div { transition: background-color 200ms, color 200ms; }
+  }
+  * { scrollbar-color: rgb(var(--line-strong)) transparent; }
   body {
-    @apply bg-neutral-50 font-sans text-neutral-800 antialiased;
+    @apply bg-surface-muted font-sans text-ink antialiased;
   }
   h1,
   h2,
@@ -12,7 +34,7 @@
   h4,
   h5,
   h6 {
-    @apply text-neutral-900;
+    @apply text-ink;
   }
 }
 
@@ -24,8 +46,13 @@
   }
   [data-accordion-panel] {
     display: block !important;
+    height: auto !important;
+    visibility: visible !important;
   }
   body {
     @apply bg-white;
+  }
+  .dark {
+    --surface: 255 255 255; --surface-muted: 255 255 255; --ink: 35 43 39; --ink-muted: 75 86 80; --line: 227 232 229;
   }
 }

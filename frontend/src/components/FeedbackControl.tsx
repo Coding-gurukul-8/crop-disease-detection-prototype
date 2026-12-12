@@ -1,6 +1,11 @@
+import Select from '@/components/ui/Select'
 import { useState, type FormEvent } from 'react'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
+import EmptyState from '@/components/ui/EmptyState'
+import ErrorBanner from '@/components/ui/ErrorBanner'
+import ErrorState from '@/components/ui/ErrorState'
+import Spinner from '@/components/ui/Spinner'
 import { useFetch } from '@/hooks/useFetch'
 import { fetchDiseases, submitFeedback } from '@/services/api'
 import { useToastStore } from '@/store/toastStore'
@@ -34,38 +39,25 @@ function FeedbackForm({ submitting, onSubmit, onCancel }: FeedbackFormProps) {
   return (
     <form onSubmit={handleSubmit} className="mt-4 space-y-4">
       <div>
-        <label htmlFor="actual-disease" className="mb-1 block text-sm font-medium text-neutral-700">
-          What do you think it actually is? (optional)
-        </label>
-        <select
-          id="actual-disease"
-          value={actualDisease}
-          onChange={(event) => setActualDisease(event.target.value)}
+        <Select
+          label="What do you think it actually is? (optional)"
+          placeholder={diseases.state.status === 'loading' ? 'Loading…' : 'Select (optional)'}
+          searchable
+          clearable
           disabled={diseases.state.status === 'loading'}
-          className="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500"
-        >
-          <option value="">{diseases.state.status === 'loading' ? 'Loading…' : 'Select (optional)'}</option>
-          {diseases.state.status === 'success' &&
-            groupByCrop(diseases.state.data).map(([crop, items]) => (
-              <optgroup key={crop} label={crop}>
-                {items.map((item) => (
-                  <option key={item.id} value={`${item.crop} - ${item.disease}`}>
-                    {item.disease}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          <option value={NOT_LISTED}>{NOT_LISTED}</option>
-        </select>
+          value={actualDisease}
+          onChange={setActualDisease}
+          options={diseases.state.status === 'success' ? groupByCrop(diseases.state.data).flatMap(([crop, items]) => items.map((item) => ({ value: `${item.crop} - ${item.disease}`, label: item.disease, group: crop }))).concat({ value: NOT_LISTED, label: NOT_LISTED, group: 'Other' }) : []}
+        />
+        {diseases.state.status === 'loading' && <Spinner size="sm" />}
         {diseases.state.status === 'error' && (
-          <p className="mt-1 text-sm text-neutral-600">
-            Couldn&rsquo;t load the disease list; you can still submit without choosing one.
-          </p>
+          <ErrorState message={`Couldn’t load the disease list. You can still submit without it. ${diseases.state.message}`} onRetry={diseases.reload} />
         )}
+        {diseases.state.status === 'success' && diseases.state.data.length === 0 && <EmptyState title="No diseases listed yet" />}
       </div>
 
       <div>
-        <label htmlFor="feedback-comment" className="mb-1 block text-sm font-medium text-neutral-700">
+        <label htmlFor="feedback-comment" className="mb-1 block text-sm font-medium text-ink-muted">
           Comment (optional)
         </label>
         <textarea
@@ -74,9 +66,9 @@ function FeedbackForm({ submitting, onSubmit, onCancel }: FeedbackFormProps) {
           maxLength={MAX_COMMENT}
           rows={3}
           onChange={(event) => setComment(event.target.value)}
-          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500"
+          className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-ink focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500"
         />
-        <p className="mt-1 text-right text-xs text-neutral-500">
+        <p className="mt-1 text-right text-xs text-ink-muted">
           {comment.length}/{MAX_COMMENT}
         </p>
       </div>
@@ -138,7 +130,7 @@ export default function FeedbackControl({ predictionId }: FeedbackControlProps) 
   if (phase === 'done' || phase === 'locked') {
     return (
       <Card className="no-print">
-        <p role="status" className="text-sm font-medium text-neutral-800">
+        <p role="status" className="text-sm font-medium text-ink">
           {phase === 'done' ? THANKS : ALREADY_GIVEN}
         </p>
       </Card>
@@ -162,9 +154,9 @@ export default function FeedbackControl({ predictionId }: FeedbackControlProps) 
         <FeedbackForm submitting={submitting === 'no'} onSubmit={submitNo} onCancel={() => setPhase('question')} />
       )}
       {error && (
-        <p role="alert" className="mt-3 text-sm text-danger-700">
-          {error}
-        </p>
+        <div className="mt-3">
+          <ErrorBanner message={error} />
+        </div>
       )}
     </Card>
   )

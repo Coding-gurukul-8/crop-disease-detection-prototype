@@ -10,8 +10,8 @@ interface DemoAccountHintProps {
 
 export default function DemoAccountHint({ onUse }: DemoAccountHintProps) {
   return (
-    <div className="mt-5 rounded-lg border border-neutral-200 bg-neutral-50 p-3">
-      <p className="text-sm text-neutral-700">
+    <div className="mt-5 rounded-lg border border-line bg-surface-muted p-3">
+      <p className="text-sm text-ink-muted">
         Demo account: <span className="font-medium">{DEMO_EMAIL}</span> / <span className="font-medium">{DEMO_PASSWORD}</span>
       </p>
       <div className="mt-2">

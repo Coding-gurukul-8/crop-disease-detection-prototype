@@ -17,10 +17,10 @@ export default function Analyzing() {
   }, [])
 
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center text-center">
+    <div className="flex min-h-half flex-col items-center justify-center text-center">
       <Spinner size="lg" />
       <h1 className="mt-6 text-2xl font-bold">Analyzing your photo…</h1>
-      <p aria-live="polite" className="mt-2 text-neutral-600">
+      <p aria-live="polite" className="mt-2 text-ink-muted">
         {SUB_MESSAGES[index]}
       </p>
     </div>

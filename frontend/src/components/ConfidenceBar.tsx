@@ -32,11 +32,11 @@ export default function ConfidenceBar({ confidence, trackClassName = 'w-24' }: C
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(fraction * 100)}
-        className={`h-2 overflow-hidden rounded-full bg-neutral-200 ${trackClassName}`}
+        className={`h-2 overflow-hidden rounded-full bg-line ${trackClassName}`}
       >
         <div className={`h-full rounded-full ${barColor(fraction)}`} style={{ width: label }} />
       </div>
-      <span className="w-10 text-sm font-medium text-neutral-700">{label}</span>
+      <span className="w-10 text-sm font-medium text-ink-muted">{label}</span>
     </div>
   )
 }

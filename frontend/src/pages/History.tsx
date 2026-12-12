@@ -1,11 +1,14 @@
+import { EmptyScans, NoResults } from '@/components/illustrations'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { useEffect, useState } from 'react'
-import { LeafIcon } from '@/components/icons'
-import ScanTable, { type ScanColumn } from '@/components/ScanTable'
+import ScanTable from '@/components/ScanTable'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
-import Skeleton from '@/components/ui/Skeleton'
+import Pagination from '@/components/ui/Pagination'
+import Select from '@/components/ui/Select'
+import { SkeletonTableRow } from '@/components/ui/Skeleton'
 import { useFetch, type FetchState } from '@/hooks/useFetch'
 import { useHistoryQuery, type HistoryQuery } from '@/hooks/useHistoryQuery'
 import { fetchDiseases, fetchHistory } from '@/services/api'
@@ -13,16 +16,14 @@ import type { PaginatedPredictions, SortBy } from '@/types'
 import { toFormError } from '@/utils/errors'
 import { formatDate } from '@/utils/format'
 
-const PAGE_SIZE = 10
-
 interface HistoryData {
   result: PaginatedPredictions
   /** False only when the user has no predictions at all (checked without filters). */
   hasAnyScans: boolean
 }
 
-async function loadHistory({ page, crop, disease, sortBy, sortOrder }: HistoryQuery): Promise<HistoryData> {
-  const result = await fetchHistory({ page, page_size: PAGE_SIZE, crop, disease, sort_by: sortBy, sort_order: sortOrder })
+async function loadHistory({ page, pageSize, crop, disease, sortBy, sortOrder }: HistoryQuery): Promise<HistoryData> {
+  const result = await fetchHistory({ page, page_size: pageSize, crop, disease, sort_by: sortBy, sort_order: sortOrder })
   let hasAnyScans = result.total > 0
   if (!hasAnyScans && (crop || disease)) hasAnyScans = (await fetchHistory({ page: 1, page_size: 1 })).total > 0
   return { result, hasAnyScans }
@@ -52,40 +53,8 @@ function useHistoryData(query: HistoryQuery) {
   return { state, reload: () => setAttempt((n) => n + 1) }
 }
 
-interface FilterSelectProps {
-  id: string
-  label: string
-  value: string
-  options: string[]
-  onChange: (value: string) => void
-}
-
-function FilterSelect({ id, label, value, options, onChange }: FilterSelectProps) {
-  // Keep a value from the URL visible even before the option list has loaded.
-  const all = value && !options.includes(value) ? [value, ...options] : options
-  return (
-    <div className="w-full sm:w-52">
-      <label htmlFor={id} className="mb-1 block text-sm font-medium text-neutral-700">
-        {label}
-      </label>
-      <select
-        id={id}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        className="min-h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-neutral-900 focus:border-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500"
-      >
-        <option value="">All</option>
-        {all.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-    </div>
-  )
-}
-
 export default function History() {
+  useDocumentTitle('History — CropCare')
   const { query, update } = useHistoryQuery()
   const { state, reload } = useHistoryData(query)
   const { state: diseases, reload: reloadDiseases } = useFetch(fetchDiseases)
@@ -103,34 +72,20 @@ export default function History() {
     if (pageOutOfRange) update({ page: lastPage })
   }, [pageOutOfRange, lastPage, update])
 
-  const sortColumn = (label: string, field: SortBy): ScanColumn => {
-    const active = query.sortBy === field
-    return {
-      sort: active ? (query.sortOrder === 'asc' ? 'ascending' : 'descending') : 'none',
-      header: (
-        <Button
-          variant="ghost"
-          size="sm"
-          className="-ml-3"
-          onClick={() => update({ sortBy: field, sortOrder: active && query.sortOrder === 'desc' ? 'asc' : 'desc' })}
-        >
-          {label} <span aria-hidden="true" className="ml-1">{active ? (query.sortOrder === 'asc' ? '↑' : '↓') : '↕'}</span>
-        </Button>
-      ),
-    }
+  const onSort = (key: string) => {
+    const field: SortBy = key === 'confidence' ? 'confidence' : 'created_at'
+    update({ sortBy: field, sortOrder: query.sortBy === field && query.sortOrder === 'desc' ? 'asc' : 'desc' })
   }
+  const queryKey = JSON.stringify(query)
+  const [selection, setSelection] = useState({ key: '', ids: [] as number[] })
+  const selected = selection.key === queryKey ? selection.ids : []
 
   const renderResults = () => {
     if (state.status === 'loading' || pageOutOfRange) {
       return (
-        <Card>
-          <div role="status" aria-label="Loading scan history" className="space-y-3">
-            {Array.from({ length: PAGE_SIZE }, (_, i) => (
-              <div key={i} className="flex items-center gap-3">
-                <Skeleton className="h-10 w-10 shrink-0" />
-                <Skeleton className="h-4 w-full" />
-              </div>
-            ))}
+        <Card className="p-0">
+          <div role="status" aria-label="Loading scan history">
+            {Array.from({ length: query.pageSize }, (_, i) => <SkeletonTableRow key={i} />)}
           </div>
         </Card>
       )
@@ -149,13 +104,13 @@ export default function History() {
         <Card>
           {hasAnyScans ? (
             <EmptyState
-              icon={<LeafIcon />}
+              illustration={<NoResults />}
               title="No scans match your current filters"
               action={<Button onClick={clearFilters}>Clear filters</Button>}
             />
           ) : (
             <EmptyState
-              icon={<LeafIcon />}
+              illustration={<EmptyScans />}
               title="No scans yet"
               description="Upload a photo of a leaf to get your first diagnosis."
               action={<Button to="/scan">Start your first scan</Button>}
@@ -167,40 +122,36 @@ export default function History() {
 
     return (
       <>
+        {selected.length > 0 && <p role="status" className="text-sm text-ink-muted">{selected.length} selected</p>}
         <Card className="p-0">
           <ScanTable
+            key={queryKey}
             scans={result.items}
-            confidence={sortColumn('Confidence', 'confidence')}
-            date={sortColumn('Date', 'created_at')}
             formatWhen={formatDate}
+            sort={{ key: query.sortBy, order: query.sortOrder }}
+            onSort={onSort}
+            selectable
+            onSelectionChange={(ids) => setSelection({ key: queryKey, ids })}
           />
         </Card>
-        <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-neutral-600">
-            {result.total} {result.total === 1 ? 'scan' : 'scans'}
-          </p>
-          <div className="flex items-center gap-3">
-            <Button variant="secondary" disabled={result.page <= 1} onClick={() => update({ page: result.page - 1 })}>
-              Previous
-            </Button>
-            <span className="text-sm text-neutral-700">
-              Page {result.page} of {result.total_pages}
-            </span>
-            <Button variant="secondary" disabled={result.page >= result.total_pages} onClick={() => update({ page: result.page + 1 })}>
-              Next
-            </Button>
-          </div>
-        </nav>
+        <Pagination
+          page={result.page}
+          totalPages={result.total_pages}
+          pageSize={query.pageSize}
+          summary={`${result.total} ${result.total === 1 ? 'scan' : 'scans'}`}
+          onPage={(page) => update({ page })}
+          onPageSize={(pageSize) => update({ pageSize })}
+        />
       </>
     )
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <h1 className="text-2xl font-bold">History</h1>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
-        <FilterSelect id="crop-filter" label="Crop" value={query.crop} options={crops} onChange={(crop) => update({ crop, disease: '' })} />
-        <FilterSelect id="disease-filter" label="Disease" value={query.disease} options={diseaseNames} onChange={(disease) => update({ disease })} />
+        <div className="w-full sm:w-52"><Select label="Crop" placeholder="All" searchable clearable value={query.crop} options={crops.map((v) => ({ value: v, label: v }))} onChange={(crop) => update({ crop, disease: '' })} /></div>
+        <div className="w-full sm:w-52"><Select label="Disease" placeholder="All" searchable clearable value={query.disease} options={diseaseNames.map((v) => ({ value: v, label: v }))} onChange={(disease) => update({ disease })} /></div>
         <Button variant="ghost" disabled={!filtering} onClick={clearFilters}>
           Clear filters
         </Button>

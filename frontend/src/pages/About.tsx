@@ -1,8 +1,9 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
-import Skeleton from '@/components/ui/Skeleton'
+import { SkeletonCard } from '@/components/ui/Skeleton'
 import { aboutDataset, aboutLimitations, aboutModel, aboutProject, hasPlaceholders, type AboutSection } from '@/content/aboutContent'
 import { useFetch } from '@/hooks/useFetch'
 import { fetchDiseases } from '@/services/api'
@@ -13,10 +14,10 @@ function TextSection({ title, paragraphs, bullets }: AboutSection) {
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{title}</h2>
       {paragraphs?.map((text) => (
-        <p key={text} className="text-neutral-700">{text}</p>
+        <p key={text} className="text-ink-muted">{text}</p>
       ))}
       {bullets && (
-        <ul className="list-disc space-y-1 break-words pl-5 text-neutral-700">
+        <ul className="list-disc space-y-1 break-words pl-5 text-ink-muted">
           {bullets.map((text) => (
             <li key={text}>{text}</li>
           ))}
@@ -33,7 +34,7 @@ function SupportedList() {
     return (
       <div role="status" aria-label="Loading supported crops" className="grid gap-4 sm:grid-cols-3">
         {[0, 1, 2].map((i) => (
-          <Skeleton key={i} className="h-32 w-full" />
+          <SkeletonCard key={i} className="h-32" />
         ))}
       </div>
     )
@@ -48,12 +49,12 @@ function SupportedList() {
       {groupByCrop(state.data).map(([crop, items]) => (
         <Card key={crop}>
           <h3 className="font-semibold">{crop}</h3>
-          <ul className="mt-2 space-y-2 text-sm text-neutral-700">
+          <ul className="mt-2 space-y-2 text-sm text-ink-muted">
             {items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-2">
                 {item.disease}
                 {item.is_healthy && (
-                  <span className="rounded-full bg-primary-100 px-2 py-0.5 text-xs font-medium text-primary-800">Healthy</span>
+                  <span className="rounded-full bg-primary-100 dark:bg-primary-500/20 px-2 py-0.5 text-xs font-medium text-primary-800 dark:text-primary-200">Healthy</span>
                 )}
               </li>
             ))}
@@ -66,11 +67,12 @@ function SupportedList() {
 
 /** Public page (PublicLayout): works logged in and logged out. */
 export default function About() {
+  useDocumentTitle('About — CropCare')
   return (
-    <div className="mx-auto max-w-3xl space-y-8">
+    <div className="mx-auto max-w-3xl space-y-6">
       <h1 className="text-2xl font-bold">About CropCare</h1>
       {hasPlaceholders && (
-        <p role="note" className="rounded-lg border border-warning-500 bg-warning-50 px-4 py-3 text-sm font-medium text-warning-700">
+        <p role="note" className="rounded-lg border border-warning-500 bg-warning-50 dark:bg-warning-500/15 px-4 py-3 text-sm font-medium text-warning-700 dark:text-warning-500">
           Prototype — figures will be updated after model training
         </p>
       )}

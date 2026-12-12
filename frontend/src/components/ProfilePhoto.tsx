@@ -1,10 +1,10 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, type ChangeEvent } from 'react'
 import Avatar from '@/components/ui/Avatar'
 import Button from '@/components/ui/Button'
 import Spinner from '@/components/ui/Spinner'
 import { uploadProfilePhoto } from '@/services/api'
 import { useAuthStore } from '@/store/authStore'
-import { useToastStore } from '@/store/toastStore'
+import { toast, useToastStore } from '@/store/toastStore'
 import type { UserProfile } from '@/types'
 import { toFormError } from '@/utils/errors'
 import { ALLOWED_IMAGE_TYPES, validateImageFile } from '@/utils/fileValidation'
@@ -20,7 +20,6 @@ export default function ProfilePhoto({ user, disabled, uploading, onUploadingCha
   const setUser = useAuthStore((state) => state.setUser)
   const showToast = useToastStore((state) => state.showToast)
   const inputRef = useRef<HTMLInputElement>(null)
-  const [error, setError] = useState<string>()
 
   const handleChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
@@ -28,15 +27,16 @@ export default function ProfilePhoto({ user, disabled, uploading, onUploadingCha
     if (!file) return
 
     const invalid = validateImageFile(file)
-    setError(invalid)
-    if (invalid) return // rejected client-side: no request
+    if (invalid) {
+      showToast({ type: 'error', message: invalid })
+      return // rejected client-side: no request
+    }
 
     onUploadingChange(true)
     try {
-      setUser(await uploadProfilePhoto(file))
-      showToast({ type: 'success', message: 'Photo updated' })
-    } catch (caught) {
-      showToast({ type: 'error', message: toFormError(caught).message })
+      setUser(await toast.promise(() => uploadProfilePhoto(file), { loading: 'Uploading photo…', success: 'Photo updated', error: (caught) => toFormError(caught).message }))
+    } catch {
+      // toast.promise has already shown the message.
     } finally {
       onUploadingChange(false)
     }
@@ -47,7 +47,7 @@ export default function ProfilePhoto({ user, disabled, uploading, onUploadingCha
       <div className="relative">
         <Avatar photoUrl={user.profile_photo_url} name={user.name} size="lg" />
         {uploading && (
-          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-white/70">
+          <span className="absolute inset-0 flex items-center justify-center rounded-full bg-surface/70">
             <Spinner />
           </span>
         )}
@@ -56,11 +56,6 @@ export default function ProfilePhoto({ user, disabled, uploading, onUploadingCha
       <Button variant="ghost" size="sm" disabled={disabled || uploading} onClick={() => inputRef.current?.click()}>
         Change photo
       </Button>
-      {error && (
-        <p role="alert" className="max-w-52 text-center text-sm text-danger-700">
-          {error}
-        </p>
-      )}
     </div>
   )
 }

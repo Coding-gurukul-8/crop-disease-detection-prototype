@@ -14,7 +14,7 @@ export default function ScanThumbnail({ imageUrl, alt }: ScanThumbnailProps) {
     return <img src={imageUrl} alt={alt} onError={() => setFailedUrl(imageUrl)} className="h-10 w-10 rounded-lg object-cover" />
   }
   return (
-    <span role="img" aria-label="No photo" className="flex h-10 w-10 items-center justify-center rounded-lg bg-neutral-100 text-neutral-400">
+    <span role="img" aria-label="No photo" className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-muted text-ink-subtle">
       <LeafIcon className="h-5 w-5" />
     </span>
   )

@@ -1,6 +1,8 @@
+import { addScanNotification, listNotifications, markRead } from '@/services/mock/notifications'
 // In-browser stand-in for the FastAPI backend. Behaves like the real thing: latency, auth,
 // validation, pagination and the standard {detail, error_code} error shape.
 // Only services/api.ts may import this file — pages and components must never.
+import { safeLocalStorage } from '@/utils/safeStorage'
 import { ApiError } from '@/services/api'
 import { resizeToDataUrl } from '@/services/mock/imageUtils'
 import {
@@ -31,6 +33,7 @@ import type {
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_UPLOAD_BYTES = (Number(import.meta.env.VITE_MAX_UPLOAD_SIZE_MB) || 10) * 1024 * 1024
 const FAIL_NEXT_KEY = 'cropcare-mock-fail-next'
+const OFFLINE_KEY = 'cropcare-mock-offline'
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // ---------- helpers ----------
@@ -198,11 +201,7 @@ async function uploadPhoto(user: StoredUser, body: unknown): Promise<UserProfile
   checkImage(file)
   const dataUrl = await safeResize(file, 320)
   const updated: StoredUser = { ...user, profile_photo_url: dataUrl }
-  try {
-    saveUsers(loadUsers().map((u) => (u.id === user.id ? updated : u)))
-  } catch {
-    throw new ApiError(507, 'Browser storage is full. Please clear some space and try again.', 'STORAGE_FULL')
-  }
+  saveUsers(loadUsers().map((u) => (u.id === user.id ? updated : u)))
   return publicUser(updated)
 }
 
@@ -280,8 +279,8 @@ async function predict(user: StoredUser, body: unknown): Promise<Prediction> {
   const imageUrl = await safeResize(file, 480)
 
   // Demo toggle: make the next prediction fail once, to demo error handling.
-  if (localStorage.getItem(FAIL_NEXT_KEY) === 'true') {
-    localStorage.removeItem(FAIL_NEXT_KEY)
+  if (safeLocalStorage.getItem(FAIL_NEXT_KEY) === 'true') {
+    safeLocalStorage.removeItem(FAIL_NEXT_KEY)
     throw new ApiError(500, 'Prediction failed. Please try again.', 'INFERENCE_FAILED')
   }
 
@@ -298,13 +297,7 @@ async function predict(user: StoredUser, body: unknown): Promise<Prediction> {
     created_at: new Date().toISOString(),
     disease_info: toDiseaseInfo(disease),
   }
-  try {
-    savePredictions([...all, record])
-  } catch {
-    // Storage full: keep the prediction but drop the image (same as the planned fail-soft backend behaviour).
-    record.image_url = null
-    savePredictions([...all, record])
-  }
+  savePredictions([...all, record])
   return stripOwner(record)
 }
 
@@ -344,6 +337,11 @@ export async function mockRequest(
 
   await sleep(route === 'POST /predict' ? randBetween(1800, 2800) : randBetween(350, 800))
 
+  // Demo toggle: every request fails until it is switched off again.
+  if (safeLocalStorage.getItem(OFFLINE_KEY) === 'true') {
+    throw new ApiError(0, 'Unable to reach the server. Please check your connection and try again.', 'NETWORK_ERROR')
+  }
+
   // Public routes
   if (route === 'POST /auth/register') return register(body)
   if (route === 'POST /auth/login') return login(body)
@@ -356,7 +354,21 @@ export async function mockRequest(
   if (route === 'PUT /users/me') return updateMe(user, body)
   if (route === 'POST /users/me/photo') return uploadPhoto(user, body)
   if (route === 'GET /users/me/stats') return stats(user)
-  if (route === 'POST /predict') return predict(user, body)
+  if (route === 'POST /predict') {
+    const result = await predict(user, body)
+    addScanNotification(user.id, result.crop, result.disease)
+    return result
+  }
+  if (route === 'GET /notifications') return listNotifications(user.id)
+  if (route === 'POST /notifications/read-all') {
+    markRead(user.id)
+    return { ok: true }
+  }
+  const noteRead = /^POST \/notifications\/(\d+)\/read$/.exec(route)
+  if (noteRead) {
+    if (!markRead(user.id, Number(noteRead[1]))) throw new ApiError(404, 'Notification not found', 'NOT_FOUND')
+    return { ok: true }
+  }
   if (route === 'GET /predictions/history') return history(user, url.searchParams)
 
   const byId = /^(GET|POST) \/predictions\/(\d+)(\/feedback)?$/.exec(route)

@@ -1,10 +1,10 @@
-import { LeafIcon } from '@/components/icons'
+import { EmptyScans } from '@/components/illustrations'
 import ScanTable from '@/components/ScanTable'
 import Button from '@/components/ui/Button'
 import Card from '@/components/ui/Card'
 import EmptyState from '@/components/ui/EmptyState'
 import ErrorState from '@/components/ui/ErrorState'
-import Skeleton from '@/components/ui/Skeleton'
+import { SkeletonTableRow } from '@/components/ui/Skeleton'
 import { useFetch } from '@/hooks/useFetch'
 import { fetchHistory } from '@/services/api'
 import { timeAgo } from '@/utils/format'
@@ -23,14 +23,9 @@ export default function RecentScansTable() {
 
   if (state.status === 'loading') {
     return (
-      <Card>
-        <div role="status" aria-label="Loading recent scans" className="space-y-3">
-          {Array.from({ length: 5 }, (_, i) => (
-            <div key={i} className="flex items-center gap-3">
-              <Skeleton className="h-10 w-10 shrink-0" />
-              <Skeleton className="h-4 w-full" />
-            </div>
-          ))}
+      <Card className="p-0">
+        <div role="status" aria-label="Loading recent scans">
+          {Array.from({ length: 5 }, (_, i) => <SkeletonTableRow key={i} />)}
         </div>
       </Card>
     )
@@ -49,7 +44,7 @@ export default function RecentScansTable() {
     return (
       <Card>
         <EmptyState
-          icon={<LeafIcon />}
+          illustration={<EmptyScans />}
           title="No scans yet — start your first scan"
           description="Upload a photo of a leaf and get a diagnosis in seconds."
           action={
@@ -64,7 +59,7 @@ export default function RecentScansTable() {
 
   return (
     <Card className="p-0">
-      <ScanTable scans={scans} confidence={{ header: 'Confidence' }} date={{ header: 'Scanned' }} formatWhen={timeAgo} />
+      <ScanTable scans={scans} dateHeader="Scanned" formatWhen={timeAgo} />
     </Card>
   )
 }
