@@ -4,7 +4,8 @@ import Card from '@/components/ui/Card'
 import { useFetch } from '@/hooks/useFetch'
 import { fetchDiseases, submitFeedback } from '@/services/api'
 import { useToastStore } from '@/store/toastStore'
-import type { Disease, FeedbackCreate } from '@/types'
+import type { FeedbackCreate } from '@/types'
+import { groupByCrop } from '@/utils/diseases'
 import { toFormError } from '@/utils/errors'
 
 const MAX_COMMENT = 300
@@ -13,13 +14,6 @@ const ALREADY_GIVEN = "You've already given feedback for this scan"
 const THANKS = 'Thanks for the feedback!'
 
 type Phase = 'question' | 'form' | 'done' | 'locked'
-
-/** Disease options grouped by crop, as <optgroup>s. */
-function groupByCrop(diseases: Disease[]): [string, Disease[]][] {
-  const groups = new Map<string, Disease[]>()
-  for (const disease of diseases) groups.set(disease.crop, [...(groups.get(disease.crop) ?? []), disease])
-  return [...groups.entries()]
-}
 
 interface FeedbackFormProps {
   submitting: boolean

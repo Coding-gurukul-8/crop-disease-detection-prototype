@@ -42,3 +42,10 @@ Design tokens are documented in `src/DESIGN_TOKENS.md`. The full build plan is i
 - **Feedback:** `FeedbackControl` posts to `/predictions/:id/feedback`; a 409 (already submitted) locks the control.
 - **Print:** `@media print` in `index.css` hides the navbar and `.no-print` elements and expands every accordion.
 - **Demo tools** (`components/DemoTools.tsx`, mock mode only) toggle a simulated server error for the next scan. Delete the file and its one use in `NewScan.tsx` to remove it.
+
+## History, Profile and About
+
+- **History state is in the URL** (`/history?page=2&crop=Tomato&sort_by=confidence&sort_order=asc`, see `hooks/useHistoryQuery.ts`), so Back from `/history/:id` returns to the same view. Changing a filter or sort resets to page 1. Updates replace the history entry.
+- **Empty states:** when filters return nothing, an unfiltered request decides between "No scans yet" and "No scans match your current filters".
+- **Profile:** name is required; phone and location are optional. A non-empty phone must match `^[0-9+\-\s]{7,15}$`. Save and photo upload are never allowed to run at the same time.
+- **About:** copy lives in `src/content/aboutContent.ts`. Replace the `PLACEHOLDER_*` values after training and the prototype notice hides itself.

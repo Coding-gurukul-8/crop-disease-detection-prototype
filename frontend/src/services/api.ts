@@ -14,6 +14,7 @@ import type {
   Token,
   UserProfile,
   UserStats,
+  UserUpdate,
 } from '@/types'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
@@ -145,6 +146,16 @@ export const loginUser = (body: LoginRequest): Promise<Token> => apiPost<Token>(
 
 /** Pass `token` to fetch the profile of a just-issued token that is not in the auth store yet. */
 export const fetchCurrentUser = (token?: string): Promise<UserProfile> => apiGet<UserProfile>('/users/me', token)
+
+// ---------- Profile helpers ----------
+
+export const updateCurrentUser = (body: UserUpdate): Promise<UserProfile> => apiPut<UserProfile>('/users/me', body)
+
+export function uploadProfilePhoto(file: File): Promise<UserProfile> {
+  const formData = new FormData()
+  formData.append('file', file)
+  return apiPostFormData<UserProfile>('/users/me/photo', formData)
+}
 
 // ---------- Data helpers ----------
 

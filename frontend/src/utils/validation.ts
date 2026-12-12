@@ -38,3 +38,12 @@ export function validateConfirmPassword(password: string, confirm: string): stri
   if (confirm !== password) return 'Passwords do not match'
   return undefined
 }
+
+const PHONE_RE = /^[0-9+\-\s]{7,15}$/
+
+/** Phone is optional; only a non-empty value is checked. */
+export function validatePhone(phone: string): string | undefined {
+  const value = phone.trim()
+  if (value && !PHONE_RE.test(value)) return 'Use 7–15 digits, spaces, + or -'
+  return undefined
+}
