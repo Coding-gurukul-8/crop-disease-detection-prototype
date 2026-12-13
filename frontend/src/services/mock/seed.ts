@@ -272,5 +272,6 @@ export function buildDemoUser(now: number) {
     preferred_crops: ['Tomato', 'Potato'],
     created_at: new Date(now - 45 * DAY_MS).toISOString(),
     last_login_at: new Date(now - DAY_MS).toISOString(),
+    onboarded: true, // the demo account never sees the welcome wizard
   }
 }

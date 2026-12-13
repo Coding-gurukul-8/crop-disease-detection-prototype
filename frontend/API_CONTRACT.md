@@ -49,3 +49,9 @@ A missing or invalid token gives 401 `NOT_AUTHENTICATED`; the frontend then logs
 The reference implementation is in `../backend` (FastAPI, SQLite, stand-in model).
 
 Set `VITE_USE_MOCK=false` and `VITE_API_BASE_URL` in `.env`, then restart the dev server or rebuild. For an offline demo, run `VITE_USE_MOCK=true npm run dev` without editing files.
+
+## Added in P29–P32 (all mock-served today)
+
+- `POST /auth/forgot-password {email}` -> `{ok:true}` (public, mock only; same answer for any address)
+- `POST /support/contact {name,email,message}` -> `{ok:true}` (public; message min 10 chars)
+- `PUT /users/me` also accepts `settings`, `onboarded` and `farm_size` (`"small"|"medium"|"large"|"commercial"|null`; `farm_size` is a P31 addition to the v2 contract). New registrations start with `onboarded:false`.

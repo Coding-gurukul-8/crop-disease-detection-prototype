@@ -2,7 +2,10 @@
 // VITE_USE_MOCK=true  -> requests are answered by the in-browser mock (services/mock/mockApi.ts)
 // VITE_USE_MOCK=false -> requests go to the real backend at VITE_API_BASE_URL
 import { useAuthStore } from '@/store/authStore'
-import type { AppNotification,
+import type {
+  AppNotification,
+  ContactRequest,
+  OkResponse,
   Disease,
   FeedbackCreate,
   FeedbackOut,
@@ -189,3 +192,12 @@ export const submitFeedback = (predictionId: number, body: FeedbackCreate): Prom
 export const fetchNotifications = (): Promise<AppNotification[]> => apiGet<AppNotification[]>('/notifications')
 export const markNotificationRead = (id: number): Promise<unknown> => apiPost(`/notifications/${id}/read`, {})
 export const markAllNotificationsRead = (): Promise<unknown> => apiPost('/notifications/read-all', {})
+
+// ---------- Public / support ----------
+
+/** Mock-only for now (P30). Always resolves {ok:true}: the response never reveals whether an account exists. */
+export const requestPasswordReset = (email: string): Promise<OkResponse> =>
+  apiPost<OkResponse>('/auth/forgot-password', { email })
+
+/** P32: contact form on the Help page. Public endpoint. */
+export const submitContact = (body: ContactRequest): Promise<OkResponse> => apiPost<OkResponse>('/support/contact', body)

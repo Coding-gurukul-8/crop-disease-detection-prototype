@@ -27,6 +27,8 @@ interface ButtonProps {
   ariaChecked?: boolean
   id?: string
   tabIndex?: number
+  /** Marks the element as a product-tour target (data-tour). */
+  dataTour?: string
 }
 
 const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
@@ -68,13 +70,14 @@ export default function Button({
   ariaChecked,
   id,
   tabIndex,
+  dataTour,
 }: ButtonProps) {
   const inactive = disabled || loading
   const classes = `relative inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''} ${loading ? 'cursor-wait' : ''} ${className}`
 
   if (to) {
     return (
-      <MotionLink whileTap={press} to={to} onClick={onClick} aria-label={ariaLabel} className={classes}>
+      <MotionLink whileTap={press} to={to} onClick={onClick} aria-label={ariaLabel} data-tour={dataTour} className={classes}>
         {children}
       </MotionLink>
     )
@@ -96,6 +99,7 @@ export default function Button({
       aria-checked={ariaChecked}
       id={id}
       tabIndex={tabIndex}
+      data-tour={dataTour}
       onClick={onClick}
       className={classes}
     >

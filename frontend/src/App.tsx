@@ -11,18 +11,25 @@ import ToastHost from '@/components/ui/ToastHost'
 import { useAuth } from '@/hooks/useAuth'
 import About from '@/pages/About'
 import Dashboard from '@/pages/Dashboard'
+import ForgotPassword from '@/pages/ForgotPassword'
+import Help from '@/pages/Help'
 import History from '@/pages/History'
+import Landing from '@/pages/Landing'
 import Login from '@/pages/Login'
 import NewScan from '@/pages/NewScan'
 import NotFound from '@/pages/NotFound'
+import Onboarding from '@/pages/Onboarding'
+import Privacy from '@/pages/Privacy'
 import Profile from '@/pages/Profile'
 import Result from '@/pages/Result'
 import Signup from '@/pages/Signup'
+import Terms from '@/pages/Terms'
 import UiShowcase from '@/pages/UiShowcase'
 
-function RootRedirect() {
+/** "/" shows the marketing page to visitors; logged-in users never see it (P29 supersedes P6 item 2 here). */
+function LandingRoute() {
   const { isAuthenticated } = useAuth()
-  return <Navigate to={isAuthenticated ? '/dashboard' : '/login'} replace />
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Landing />
 }
 
 export default function App() {
@@ -35,16 +42,19 @@ export default function App() {
         <div className="flex min-h-screen flex-col">
           <DemoBanner />
           <Routes>
-            <Route path="/" element={<RootRedirect />} />
+            <Route path="/" element={<LandingRoute />} />
 
             {/* Logged-out only */}
             <Route element={<PublicOnlyRoute />}>
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
             </Route>
 
             {/* Logged-in only: ProtectedRoute -> Layout (the single Navbar) -> page */}
             <Route element={<ProtectedRoute />}>
+              {/* First-run wizard: protected, full-screen (no Navbar). ProtectedRoute sends onboarded === false users here. */}
+              <Route path="/welcome" element={<Onboarding />} />
               <Route element={<Layout />}>
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/scan" element={<NewScan />} />
@@ -58,6 +68,9 @@ export default function App() {
             {/* Public, but shows the full Navbar when logged in (see PublicLayout) */}
             <Route element={<PublicLayout />}>
               <Route path="/about" element={<About />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/privacy" element={<Privacy />} />
+              <Route path="/terms" element={<Terms />} />
             </Route>
 
             {/* Dev-only component/API playground (removed from production builds) */}

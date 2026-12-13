@@ -1,4 +1,4 @@
-import { useReducedMotion, type Transition, type Variants } from 'framer-motion'
+import { useReducedMotion, type TargetAndTransition, type Transition, type Variants } from 'framer-motion'
 
 // Reduced motion: <MotionConfig reducedMotion="user"> in App strips transforms, leaving opacity only.
 const ease: Transition = { duration: 0.2, ease: 'easeOut' }
@@ -6,6 +6,12 @@ const preset = (from: { x?: number; y?: number; scale?: number }): Variants => (
   hidden: { opacity: 0, ...from },
   visible: { opacity: 1, x: 0, y: 0, scale: 1, transition: ease },
   exit: { opacity: 0, ...from, transition: ease },
+})
+
+/** Same preset, but the entrance waits `delay` seconds (variant transitions override component props). */
+export const withDelay = (variants: Variants, delay: number): Variants => ({
+  ...variants,
+  visible: { ...(variants.visible as TargetAndTransition), transition: { ...ease, delay } },
 })
 
 export const fadeIn = preset({})

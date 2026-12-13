@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { scaleIn } from '@/utils/motion'
 import { useCallback, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { ChevronDownIcon } from '@/components/icons'
 import Logo from '@/components/brand/Logo'
 import Avatar from '@/components/ui/Avatar'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -16,7 +17,14 @@ const NAV_ITEMS = [
   { to: '/scan', label: 'Scan' },
   { to: '/history', label: 'History' },
   { to: '/profile', label: 'Profile' },
+] as const
+
+// Overflow ("More") menu: secondary pages, kept out of the main bar so it never gets crowded.
+const MORE_ITEMS = [
   { to: '/about', label: 'About' },
+  { to: '/help', label: 'Help Center' },
+  { to: '/privacy', label: 'Privacy Policy' },
+  { to: '/terms', label: 'Terms of Service' },
 ] as const
 
 // min-h-11 = 44px touch target.
@@ -31,14 +39,18 @@ export default function Navbar() {
   const handleLogout = useLogout()
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLElement>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
   const closeMobile = useCallback(() => setMobileOpen(false), [])
+  const closeMore = useCallback(() => setMoreOpen(false), [])
 
   // Outside click or Escape closes the avatar dropdown; the mobile panel closes the same way.
   useDismiss(menuRef, menuOpen, closeMenu)
+  useDismiss(moreRef, moreOpen, closeMore)
   useDismiss(headerRef, mobileOpen, closeMobile)
 
   const name = user?.name ?? ''
@@ -56,12 +68,35 @@ export default function Navbar() {
                 {item.label}
               </NavLink>
             ))}
+            <div ref={moreRef} className="relative">
+              <Button variant="ghost" ariaExpanded={moreOpen} ariaControls="more-menu" onClick={() => setMoreOpen((open) => !open)}>
+                More
+                <ChevronDownIcon className={`ml-1 h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
+              </Button>
+              <AnimatePresence>
+                {moreOpen && (
+                  <motion.div key="more" variants={scaleIn} initial="hidden" animate="visible" exit="exit" id="more-menu" className="absolute left-0 z-40 mt-2 w-52 origin-top-left rounded-card border border-line bg-surface p-2 shadow-card">
+                    <div className="flex flex-col gap-1">
+                      {MORE_ITEMS.map((item) => (
+                        <Button key={item.to} variant="ghost" fullWidth to={item.to} className="!justify-start" onClick={closeMore}>
+                          {item.label}
+                        </Button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </nav>
         </div>
 
         <div className="flex items-center gap-1">
-          <NotificationBell />
-          <ThemeToggle />
+          <span data-tour="notifications" className="inline-flex">
+            <NotificationBell />
+          </span>
+          <span data-tour="theme" className="inline-flex">
+            <ThemeToggle />
+          </span>
           <div ref={menuRef} className="relative">
             <Button
               variant="ghost"
@@ -128,6 +163,11 @@ export default function Navbar() {
         <nav id="mobile-menu" aria-label="Mobile" className="border-t border-line bg-surface px-4 py-2 md:hidden">
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
+              <NavLink key={item.to} to={item.to} className={navLinkClass(true)} onClick={closeMobile}>
+                {item.label}
+              </NavLink>
+            ))}
+            {MORE_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass(true)} onClick={closeMobile}>
                 {item.label}
               </NavLink>

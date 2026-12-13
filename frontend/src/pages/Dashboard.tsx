@@ -29,12 +29,12 @@ export default function Dashboard() {
           <Avatar photoUrl={user?.profile_photo_url} name={user?.name ?? ''} size="md" />
           <h1 className="min-w-0 break-words text-2xl font-bold">{user ? `Welcome back, ${user.name}!` : 'Welcome back!'}</h1>
         </div>
-        <Button to="/scan" size="lg" className="w-full sm:w-auto">
+        <Button to="/scan" size="lg" dataTour="new-scan" className="w-full sm:w-auto">
           + New Scan
         </Button>
       </header>
 
-      <section aria-label="Your stats">
+      <section aria-label="Your stats" data-tour="stats">
         {stats.status === 'loading' && (
           <div role="status" aria-label="Loading stats" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {Array.from({ length: 3 }, (_, i) => (
@@ -62,7 +62,7 @@ export default function Dashboard() {
         )}
       </section>
 
-      <section aria-labelledby="recent-scans-heading">
+      <section aria-labelledby="recent-scans-heading" data-tour="recent-scans">
         <div className="mb-3 flex items-center justify-between">
           <h2 id="recent-scans-heading" className="text-lg font-semibold">
             Recent scans

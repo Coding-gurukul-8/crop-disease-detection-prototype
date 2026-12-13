@@ -27,6 +27,7 @@ import type {
   SortOrder,
   Token,
   UserProfile,
+  UserSettings,
   UserStats,
 } from '@/types'
 
@@ -55,7 +56,37 @@ function optionalString(value: unknown): string | null {
   return trimmed === '' ? null : trimmed
 }
 
+const THEMES = ['light', 'dark', 'system']
+const LANGUAGES = ['en', 'hi', 'bn']
+const DENSITIES = ['comfortable', 'compact']
+const ACCENTS = ['forest', 'emerald', 'teal']
+const FARM_SIZES = ['small', 'medium', 'large', 'commercial']
+
 const validation = (detail: string) => new ApiError(422, detail, 'VALIDATION_ERROR')
+
+function parseSettings(value: unknown): UserSettings {
+  const s = asRecord(value)
+  const n = asRecord(s.notifications)
+  const oneOf = (v: unknown, allowed: string[]) => typeof v === 'string' && allowed.includes(v)
+  if (
+    !oneOf(s.theme, THEMES) ||
+    !oneOf(s.language, LANGUAGES) ||
+    !oneOf(s.density, DENSITIES) ||
+    !oneOf(s.accent, ACCENTS) ||
+    typeof n.scan_results !== 'boolean' ||
+    typeof n.weather_alerts !== 'boolean' ||
+    typeof n.tips !== 'boolean'
+  ) {
+    throw validation('settings is not valid')
+  }
+  return {
+    theme: s.theme as UserSettings['theme'],
+    language: s.language as UserSettings['language'],
+    density: s.density as UserSettings['density'],
+    accent: s.accent as UserSettings['accent'],
+    notifications: { scan_results: n.scan_results, weather_alerts: n.weather_alerts, tips: n.tips },
+  }
+}
 
 function publicUser(user: StoredUser): UserProfile {
   // Never leak the password field.
@@ -134,6 +165,7 @@ function register(body: unknown): Token {
     preferred_crops: [],
     created_at: new Date().toISOString(),
     last_login_at: null,
+    onboarded: false, // new accounts go through the /welcome wizard
   }
   saveUsers([...users, user])
   return makeToken(user.id)
@@ -151,6 +183,23 @@ function login(body: unknown): Token {
   }
   saveUsers(users.map((u) => (u.id === user.id ? { ...u, last_login_at: new Date().toISOString() } : u)))
   return makeToken(user.id)
+}
+
+/** Mock only, no email is sent. Same {ok:true} for known and unknown addresses (no enumeration). */
+function forgotPassword(body: unknown): { ok: true } {
+  const email = optionalString(asRecord(body).email)
+  if (!email || !EMAIL_RE.test(email)) throw validation('A valid email is required')
+  return { ok: true }
+}
+
+/** Public contact form. The message is validated and then discarded (nothing is stored or sent). */
+function contact(body: unknown): { ok: true } {
+  const b = asRecord(body)
+  const email = optionalString(b.email)
+  if (!optionalString(b.name)) throw validation('Name is required')
+  if (!email || !EMAIL_RE.test(email)) throw validation('A valid email is required')
+  if ((optionalString(b.message) ?? '').length < 10) throw validation('Message must be at least 10 characters')
+  return { ok: true }
 }
 
 // ---------- users ----------
@@ -173,6 +222,17 @@ function updateMe(user: StoredUser, body: unknown): UserProfile {
       throw validation('preferred_crops must be a list of supported crops')
     }
     updated.preferred_crops = [...new Set(crops as string[])]
+  }
+  if ('settings' in b) updated.settings = parseSettings(b.settings)
+  if ('onboarded' in b) {
+    if (typeof b.onboarded !== 'boolean') throw validation('onboarded must be true or false')
+    updated.onboarded = b.onboarded
+  }
+  if ('farm_size' in b) {
+    if (b.farm_size !== null && (typeof b.farm_size !== 'string' || !FARM_SIZES.includes(b.farm_size))) {
+      throw validation('farm_size is not valid')
+    }
+    updated.farm_size = b.farm_size as UserProfile['farm_size']
   }
 
   saveUsers(loadUsers().map((u) => (u.id === user.id ? updated : u)))
@@ -346,6 +406,8 @@ export async function mockRequest(
   if (route === 'POST /auth/register') return register(body)
   if (route === 'POST /auth/login') return login(body)
   if (route === 'GET /diseases') return DISEASES
+  if (route === 'POST /auth/forgot-password') return forgotPassword(body)
+  if (route === 'POST /support/contact') return contact(body)
 
   // Everything below needs a valid token.
   const user = authenticate(token)

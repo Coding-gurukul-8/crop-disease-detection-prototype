@@ -6,3 +6,7 @@ export function groupByCrop(diseases: Disease[]): [string, Disease[]][] {
   for (const disease of diseases) groups.set(disease.crop, [...(groups.get(disease.crop) ?? []), disease])
   return [...groups.entries()]
 }
+
+// Decorative only (always aria-hidden where used). Unknown crops fall back to a leaf.
+const CROP_EMOJI: Record<string, string> = { Tomato: '🍅', Potato: '🥔', Pepper: '🫑', Corn: '🌽', Grape: '🍇', Apple: '🍎' }
+export const cropEmoji = (crop: string): string => CROP_EMOJI[crop] ?? '🌿'

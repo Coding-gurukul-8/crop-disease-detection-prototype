@@ -1,5 +1,19 @@
 // Shared API contract types. Field names are snake_case exactly as the backend will return them.
 
+export type ThemeSetting = 'light' | 'dark' | 'system'
+export type LanguageCode = 'en' | 'hi' | 'bn'
+
+/** Contract v2 (optional): per-user preferences. */
+export interface UserSettings {
+  theme: ThemeSetting
+  language: LanguageCode
+  density: 'comfortable' | 'compact'
+  accent: 'forest' | 'emerald' | 'teal'
+  notifications: { scan_results: boolean; weather_alerts: boolean; tips: boolean }
+}
+
+export type FarmSize = 'small' | 'medium' | 'large' | 'commercial'
+
 export interface UserProfile {
   id: number
   name: string
@@ -10,6 +24,11 @@ export interface UserProfile {
   preferred_crops: string[]
   created_at: string
   last_login_at: string | null
+  /** Contract v2 (optional). Only `false` means "send to the onboarding wizard". */
+  settings?: UserSettings
+  onboarded?: boolean
+  /** Added with P31 (optional): collected in the onboarding wizard. */
+  farm_size?: FarmSize | null
 }
 
 export interface Token {
@@ -75,6 +94,19 @@ export interface UserUpdate {
   phone?: string | null
   location?: string | null
   preferred_crops?: string[]
+  settings?: UserSettings
+  onboarded?: boolean
+  farm_size?: FarmSize | null
+}
+
+export interface ContactRequest {
+  name: string
+  email: string
+  message: string
+}
+
+export interface OkResponse {
+  ok: boolean
 }
 
 export interface FeedbackCreate {

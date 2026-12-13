@@ -1,11 +1,17 @@
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { motion } from 'framer-motion'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import AuthCard from '@/components/AuthCard'
+import AuthShell from '@/components/auth/AuthShell'
+import GoogleButton from '@/components/auth/GoogleButton'
+import PasswordStrengthMeter from '@/components/auth/PasswordStrengthMeter'
+import Stagger from '@/components/motion/Stagger'
 import Button from '@/components/ui/Button'
 import ErrorBanner from '@/components/ui/ErrorBanner'
 import Input from '@/components/ui/Input'
+import { useCelebration } from '@/hooks/useCelebration'
 import { useCompleteAuth } from '@/hooks/useCompleteAuth'
+import { useShake } from '@/hooks/useShake'
 import { loginUser, registerUser } from '@/services/api'
 import type { RegisterRequest } from '@/types'
 import { toFormError, type FormError } from '@/utils/errors'
@@ -43,6 +49,8 @@ export default function Signup() {
   useDocumentTitle('Sign up — CropCare')
   const location = useLocation()
   const completeAuth = useCompleteAuth()
+  const { celebrating, celebrate } = useCelebration()
+  const { controls, shake } = useShake()
 
   const [values, setValues] = useState<SignupValues>(EMPTY_VALUES)
   const [errors, setErrors] = useState<SignupErrors>({})
@@ -65,7 +73,10 @@ export default function Signup() {
 
     const found = validate(values)
     setErrors(found)
-    if (Object.values(found).some(Boolean)) return // invalid: no network request
+    if (Object.values(found).some(Boolean)) {
+      shake()
+      return // invalid: no network request
+    }
 
     const email = values.email.trim()
     const request: RegisterRequest = { name: values.name.trim(), email, password: values.password }
@@ -87,12 +98,13 @@ export default function Signup() {
       }
     } catch (error) {
       setServerError(toFormError(error))
+      shake()
       setSubmitting(false)
       return
     }
 
     try {
-      await completeAuth(token, 'Account created. Welcome to CropCare!')
+      await completeAuth(token, 'Account created. Welcome to CropCare!', { beforeCommit: celebrate })
     } catch {
       setServerError(PROFILE_LOAD_ERROR) // nothing was stored; submitting again retries
       setSubmitting(false)
@@ -100,56 +112,67 @@ export default function Signup() {
   }
 
   return (
-    <AuthCard title="Create your account">
-      <form onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-4">
-        <Input label="Name" name="name" value={values.name} onChange={edit('name')} error={errors.name} autoComplete="name" required />
-        <Input
-          label="Email"
-          type="email"
-          name="email"
-          value={values.email}
-          onChange={edit('email')}
-          error={errors.email}
-          placeholder="you@example.com"
-          autoComplete="email"
-          required
-        />
-        <Input
-          label="Password"
-          type="password"
-          name="password"
-          value={values.password}
-          onChange={edit('password')}
-          error={errors.password}
-          placeholder="8+ characters, letters and numbers"
-          autoComplete="new-password"
-          required
-        />
-        <Input
-          label="Confirm password"
-          type="password"
-          name="confirmPassword"
-          value={values.confirmPassword}
-          onChange={edit('confirmPassword')}
-          error={errors.confirmPassword}
-          autoComplete="new-password"
-          required
-        />
-        <Input label="Phone (optional)" type="tel" name="phone" value={values.phone} onChange={edit('phone')} autoComplete="tel" />
-        <Input label="Location (optional)" name="location" value={values.location} onChange={edit('location')} autoComplete="address-level2" />
-        {serverError && (
-          <ErrorBanner message={serverError.message}>
-            {serverError.code === 'EMAIL_ALREADY_EXISTS' && (
-              <Link to="/login" state={location.state} className="mt-1 inline-flex min-h-11 items-center font-medium underline">
-                Log in instead
-              </Link>
-            )}
-          </ErrorBanner>
-        )}
-        <Button type="submit" fullWidth loading={submitting}>
-          Sign up
-        </Button>
-      </form>
+    <AuthShell title="Create your account" subtitle="Free to try. It takes under a minute." celebrating={celebrating} celebrationMessage="Account created!">
+      <motion.div animate={controls}>
+        <form onSubmit={(event) => void handleSubmit(event)} noValidate>
+          <Stagger className="space-y-4">
+            <Input label="Name" name="name" value={values.name} onChange={edit('name')} error={errors.name} autoComplete="name" required />
+            <Input
+              label="Email"
+              type="email"
+              name="email"
+              value={values.email}
+              onChange={edit('email')}
+              error={errors.email}
+              placeholder="you@example.com"
+              autoComplete="email"
+              required
+            />
+            <div>
+              <Input
+                label="Password"
+                type="password"
+                name="password"
+                value={values.password}
+                onChange={edit('password')}
+                error={errors.password}
+                placeholder="8+ characters, letters and numbers"
+                autoComplete="new-password"
+                required
+              />
+              <PasswordStrengthMeter password={values.password} />
+            </div>
+            <Input
+              label="Confirm password"
+              type="password"
+              name="confirmPassword"
+              value={values.confirmPassword}
+              onChange={edit('confirmPassword')}
+              error={errors.confirmPassword}
+              autoComplete="new-password"
+              required
+            />
+            <Input label="Phone (optional)" type="tel" name="phone" value={values.phone} onChange={edit('phone')} autoComplete="tel" />
+            <Input label="Location (optional)" name="location" value={values.location} onChange={edit('location')} autoComplete="address-level2" />
+            <div className="space-y-4">
+              {serverError && (
+                <ErrorBanner message={serverError.message}>
+                  {serverError.code === 'EMAIL_ALREADY_EXISTS' && (
+                    <Link to="/login" state={location.state} className="mt-1 inline-flex min-h-11 items-center font-medium underline">
+                      Log in instead
+                    </Link>
+                  )}
+                </ErrorBanner>
+              )}
+              <Button type="submit" fullWidth loading={submitting}>
+                Sign up
+              </Button>
+            </div>
+          </Stagger>
+        </form>
+      </motion.div>
+
+      <GoogleButton />
 
       <p className="mt-5 text-center text-sm text-ink-muted">
         Already have an account?{' '}
@@ -157,6 +180,6 @@ export default function Signup() {
           Log in
         </Link>
       </p>
-    </AuthCard>
+    </AuthShell>
   )
 }

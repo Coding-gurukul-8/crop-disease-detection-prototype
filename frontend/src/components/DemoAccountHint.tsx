@@ -1,8 +1,6 @@
 // PROTOTYPE CONVENIENCE — delete this file (and its use in Login.tsx) before a real release.
 import Button from '@/components/ui/Button'
-
-const DEMO_EMAIL = 'demo@cropcare.app'
-const DEMO_PASSWORD = 'Demo@1234'
+import { DEMO_EMAIL, DEMO_PASSWORD } from '@/utils/demoAccount'
 
 interface DemoAccountHintProps {
   onUse: (email: string, password: string) => void

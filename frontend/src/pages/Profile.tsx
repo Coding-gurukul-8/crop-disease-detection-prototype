@@ -1,6 +1,7 @@
 import DemoTools from '@/components/DemoTools'
 import { USE_MOCK } from '@/services/api'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
+import { useReplayTour } from '@/hooks/useReplayTour'
 import { useState, type ReactNode } from 'react'
 import ProfileForm from '@/components/ProfileForm'
 import ProfilePhoto from '@/components/ProfilePhoto'
@@ -27,6 +28,7 @@ export default function Profile() {
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
   const [uploading, setUploading] = useState(false)
+  const replayTour = useReplayTour()
 
   if (!user) return null
 
@@ -64,9 +66,14 @@ export default function Profile() {
                 )}
               </Field>
             </dl>
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              Edit Profile
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="secondary" onClick={() => setEditing(true)}>
+                Edit Profile
+              </Button>
+              <Button variant="ghost" onClick={replayTour}>
+                Replay tour
+              </Button>
+            </div>
           </>
         )}
 

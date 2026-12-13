@@ -1,15 +1,16 @@
+import Footer from '@/components/Footer'
 import Layout from '@/components/Layout'
 import Navbar from '@/components/Navbar'
 import PublicNavbar from '@/components/PublicNavbar'
 import { useAuth } from '@/hooks/useAuth'
 
 /**
- * DECISION (/about): About is a public page, but a logged-in user should not lose their
- * navigation when they open it. So /about is wrapped in PublicLayout, which reuses Layout and
- * only swaps the header: the full Navbar when logged in, a simplified bar (logo + "Log in" /
- * "Sign up") when logged out. Login and Signup render no navbar at all.
+ * DECISION (public pages: /about, /help, /privacy, /terms): they are public, but a logged-in user
+ * should not lose their navigation. PublicLayout reuses Layout and only swaps header and footer:
+ * the full Navbar + compact footer when logged in, a simplified bar + full footer when logged out.
+ * Login and Signup render no navbar at all.
  */
 export default function PublicLayout() {
   const { isAuthenticated } = useAuth()
-  return <Layout header={isAuthenticated ? <Navbar /> : <PublicNavbar />} />
+  return isAuthenticated ? <Layout header={<Navbar />} /> : <Layout header={<PublicNavbar />} footer={<Footer />} />
 }

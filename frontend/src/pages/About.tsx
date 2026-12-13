@@ -84,6 +84,13 @@ export default function About() {
         <SupportedList />
       </section>
       <TextSection {...aboutLimitations} />
+      <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Need help?</h2>
+        <p className="text-ink-muted">Find answers, photo tips and a contact form in the Help Center.</p>
+        <Button to="/help" variant="secondary">
+          Go to Help Center
+        </Button>
+      </section>
     </div>
   )
 }
