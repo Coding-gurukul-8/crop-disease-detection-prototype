@@ -1,32 +1,58 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#F8FAF9" />
-    <script>
-      // Runs before React so the first paint uses the saved theme.
-      try {
-        var saved = JSON.parse(localStorage.getItem('cropcare-theme') || 'null')
-        var mode = (saved && saved.state && saved.state.mode) || 'system'
-        if (mode === 'dark' || (mode === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark')
-        }
-      } catch (e) {}
-    </script>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>CropCare — Crop Disease Detection</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* RGB channels so Tailwind alpha modifiers work. */
+  :root {
+    color-scheme: light;
+    --surface: 255 255 255; --surface-muted: 248 250 249; --surface-raised: 255 255 255; --surface-overlay: 255 255 255;
+    --ink: 35 43 39; --ink-muted: 75 86 80; --ink-subtle: 154 165 160; --ink-inverse: 255 255 255;
+    --line: 227 232 229; --line-strong: 205 213 208;
+  }
+  /* Contrast on --surface: ink about 14:1, ink-muted about 7:1. */
+  .dark {
+    color-scheme: dark;
+    --surface: 16 28 22; --surface-muted: 11 20 16; --surface-raised: 22 37 30; --surface-overlay: 22 37 30;
+    --ink: 232 241 236; --ink-muted: 159 179 168; --ink-subtle: 120 140 130; --ink-inverse: 11 20 16;
+    --line: 36 53 44; --line-strong: 58 80 68;
+  }
+  ::selection { @apply bg-primary-300 text-primary-900; }
+  ::placeholder { color: rgb(var(--ink-subtle)); }
+  input, select, textarea { @apply bg-surface text-ink; }
+  .dark img { @apply ring-1 ring-line; }
+  @media (prefers-reduced-motion: no-preference) {
+    body, header, main div { transition: background-color 200ms, color 200ms; }
+  }
+  * { scrollbar-color: rgb(var(--line-strong)) transparent; }
+  body {
+    @apply bg-surface-muted font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-ink;
+  }
+}
+
+/* Print / Save as PDF: hide navigation and controls, expand all guidance sections. */
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  [data-accordion-panel] {
+    display: block !important;
+    height: auto !important;
+    visibility: visible !important;
+  }
+  body {
+    @apply bg-white;
+  }
+  .dark {
+    --surface: 255 255 255; --surface-muted: 255 255 255; --ink: 35 43 39; --ink-muted: 75 86 80; --line: 227 232 229;
+  }
+}
