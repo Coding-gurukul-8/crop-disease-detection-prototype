@@ -82,6 +82,7 @@ export default function About() {
       <section className="space-y-3">
         <h2 className="text-lg font-semibold">Supported Crops &amp; Diseases</h2>
         <SupportedList />
+        <Button to="/library" variant="secondary">Explore the Disease Library</Button>
       </section>
       <TextSection {...aboutLimitations} />
       <section className="space-y-2">

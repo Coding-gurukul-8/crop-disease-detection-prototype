@@ -48,10 +48,21 @@ export interface Disease extends DiseaseInfo {
   crop: string
   disease: string
   is_healthy: boolean
+  image_url?: string | null
+  severity_typical?: string
+  season?: string
+  spreads_by?: string[]
 }
 
+export type PredictionSeverity = 'none' | 'low' | 'moderate' | 'high'
+
+export interface PredictionAlternative {
+  disease: string
+  confidence: number
+}
 export interface Prediction {
   id: number
+  field_id?: number | null
   crop: string
   disease: string
   /** 0.0–1.0 fraction. Multiply by 100 only for display (utils/format.ts). */
@@ -60,6 +71,14 @@ export interface Prediction {
   image_url: string | null
   created_at: string
   disease_info: DiseaseInfo
+  /** Optional for compatibility with older saved predictions. */
+  severity?: PredictionSeverity
+  alternatives?: PredictionAlternative[]
+  /** Completed treatment step IDs, persisted by the treatment planner. */
+  treatment_completed?: string[]
+  is_bookmarked?: boolean
+  note?: string
+  tags?: string[]
 }
 
 export interface PaginatedPredictions {
@@ -133,6 +152,8 @@ export interface HistoryParams {
   disease?: string
   sort_by?: SortBy
   sort_order?: SortOrder
+  bookmarked?: boolean
+  tag?: string[]
 }
 
 export type SortBy = 'created_at' | 'confidence'
@@ -146,3 +167,64 @@ export interface AppNotification {
   created_at: string
   read: boolean
 }
+
+export type AnalyticsRange = '7d' | '30d' | '90d'
+
+export interface AnalyticsDailyPoint {
+  date: string
+  count: number
+}
+
+export interface AnalyticsDistributionPoint {
+  label: string
+  count: number
+}
+
+export interface AnalyticsConfidenceBucket {
+  bucket: string
+  min: number
+  max: number
+  count: number
+}
+
+export interface UserAnalytics {
+  range: AnalyticsRange
+  start_date: string
+  end_date: string
+  total_scans: number
+  previous_total_scans: number
+  diseases_detected: number
+  previous_diseases_detected: number
+  healthy_confirmed: number
+  previous_healthy_confirmed: number
+  average_confidence: number
+  previous_average_confidence: number
+  daily_scans: AnalyticsDailyPoint[]
+  disease_distribution: AnalyticsDistributionPoint[]
+  crop_breakdown: AnalyticsDistributionPoint[]
+  confidence_distribution: AnalyticsConfidenceBucket[]
+}
+
+
+export type FieldHealthStatus = 'healthy' | 'attention' | 'critical' | 'unknown'
+
+export interface CropField {
+  id: number
+  name: string
+  crop: string
+  area: number
+  location: string
+  health_status: FieldHealthStatus
+  last_scan_at: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface FieldCreate {
+  name: string
+  crop: string
+  area: number
+  location: string
+}
+
+export type FieldUpdate = Partial<FieldCreate>

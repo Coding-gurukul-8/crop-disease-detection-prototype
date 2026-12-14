@@ -1,6 +1,7 @@
 import { MailCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import AuthShell from '@/components/auth/AuthShell'
 import Button from '@/components/ui/Button'
 import ErrorBanner from '@/components/ui/ErrorBanner'
@@ -16,7 +17,9 @@ import { validateEmail } from '@/utils/validation'
  * belongs to an account, so the page cannot be used to find out who is registered.
  */
 export default function ForgotPassword() {
-  useDocumentTitle('Forgot password — CropCare')
+  const { t } = useTranslation('auth')
+  useDocumentTitle(t('forgot.documentTitle'))
+
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string>()
   const [serverError, setServerError] = useState<string>()
@@ -26,6 +29,7 @@ export default function ForgotPassword() {
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (submitting) return
+
     const found = validateEmail(email)
     setError(found)
     if (found) return
@@ -43,22 +47,25 @@ export default function ForgotPassword() {
   }
 
   return (
-    <AuthShell title="Forgot your password?" subtitle={sent ? undefined : 'Enter your email and we’ll send a reset link if an account exists.'}>
+    <AuthShell
+      title={t('forgot.title')}
+      subtitle={sent ? undefined : t('forgot.subtitle')}
+    >
       {sent ? (
         <div role="status" className="space-y-4 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary-50 text-primary-700 dark:bg-primary-500/15 dark:text-primary-300">
             <Icon icon={MailCheck} size="lg" />
           </span>
-          <p className="font-medium text-ink">If an account exists, a reset link was sent.</p>
-          <p className="text-sm text-ink-muted">Prototype: no real email is sent.</p>
+          <p className="font-medium text-ink">{t('forgot.sent')}</p>
+          <p className="text-sm text-ink-muted">{t('forgot.prototype')}</p>
           <Button to="/login" fullWidth>
-            Back to log in
+            {t('forgot.back')}
           </Button>
         </div>
       ) : (
         <form onSubmit={(event) => void handleSubmit(event)} noValidate className="space-y-4">
           <Input
-            label="Email"
+            label={t('forgot.email')}
             type="email"
             name="email"
             value={email}
@@ -67,18 +74,18 @@ export default function ForgotPassword() {
               setError(undefined)
               setServerError(undefined)
             }}
-            error={error}
+            error={error ? t(error) : undefined}
             placeholder="you@example.com"
             autoComplete="email"
             required
           />
           {serverError && <ErrorBanner message={serverError} />}
           <Button type="submit" fullWidth loading={submitting}>
-            Send reset link
+            {t('forgot.send')}
           </Button>
           <p className="text-center text-sm text-ink-muted">
             <Link to="/login" className="inline-flex min-h-11 items-center px-1 font-medium text-primary-700 underline dark:text-primary-300">
-              Back to log in
+              {t('forgot.back')}
             </Link>
           </p>
         </form>

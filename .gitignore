@@ -1,0 +1,17 @@
+# Dataset images
+ml/dataset/
+
+# Trained model files
+ml/models/*.keras
+ml/models/*.h5
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Training outputs
+ml/logs/
+ml/evaluation/results/
+
+.DS_Store
+frontend/.env

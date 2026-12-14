@@ -1,31 +1,27 @@
+import { useTranslation } from 'react-i18next'
 import Reveal from '@/components/motion/Reveal'
 import Accordion from '@/components/ui/Accordion'
 import Button from '@/components/ui/Button'
-import { FAQ_ITEMS } from '@/content/helpContent'
 
-const FEATURED = ['what-is', 'cost', 'crops', 'light', 'accurate', 'reset']
-const items = FEATURED.flatMap((id) => FAQ_ITEMS.filter((item) => item.id === id))
+const FEATURED = ['what-is', 'cost', 'crops', 'light', 'accurate', 'reset'] as const
 
 export default function LandingFaq() {
+  const { t } = useTranslation('landing')
   return (
     <section id="faq" aria-labelledby="faq-heading" className="scroll-mt-20 bg-surface-muted py-16 sm:py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <Reveal className="text-center">
-          <h2 id="faq-heading" className="text-3xl font-bold tracking-tight">
-            Frequently asked questions
-          </h2>
+          <h2 id="faq-heading" className="text-3xl font-bold tracking-tight">{t('faq.title')}</h2>
         </Reveal>
         <Reveal className="mt-10 space-y-3">
-          {items.map((item) => (
-            <Accordion key={item.id} title={item.question}>
-              <p className="text-ink-muted">{item.answer}</p>
+          {FEATURED.map((id) => (
+            <Accordion key={id} title={t(`faq.items.${id}.question`)}>
+              <p className="text-ink-muted">{t(`faq.items.${id}.answer`)}</p>
             </Accordion>
           ))}
         </Reveal>
         <div className="mt-8 text-center">
-          <Button to="/help" variant="secondary">
-            Visit the Help Center
-          </Button>
+          <Button to="/help" variant="secondary">{t('faq.helpCenter')}</Button>
         </div>
       </div>
     </section>

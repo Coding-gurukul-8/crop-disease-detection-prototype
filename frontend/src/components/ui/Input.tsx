@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import Button from '@/components/ui/Button'
+import { useTranslation } from 'react-i18next'
 
 interface InputProps {
   label: string
@@ -24,6 +25,7 @@ export default function Input({
   name,
   autoComplete,
 }: InputProps) {
+  const { t } = useTranslation()
   const id = useId()
   const errorId = `${id}-error`
   const [visible, setVisible] = useState(false)
@@ -53,14 +55,14 @@ export default function Input({
         {isPassword && (
           <div className="absolute inset-y-0 right-1 flex items-center">
             <Button variant="ghost" size="sm" onClick={() => setVisible((v) => !v)}>
-              {visible ? 'Hide' : 'Show'}
+              {visible ? t('common.hide', { defaultValue: 'Hide' }) : t('common.show', { defaultValue: 'Show' })}
             </Button>
           </div>
         )}
       </div>
       {error && (
         <p id={errorId} className="mt-1 text-sm text-danger-700 dark:text-danger-500">
-          {error}
+          {error.startsWith('validation.') ? t(error, { defaultValue: error }) : error}
         </p>
       )}
     </div>

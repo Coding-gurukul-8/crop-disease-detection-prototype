@@ -1,24 +1,31 @@
-import { addScanNotification, listNotifications, markRead } from '@/services/mock/notifications'
+
+import { addScanNotification, addWeatherRiskNotification, listNotifications, markRead, removeUserNotifications } from '@/services/mock/notifications'
+import { createMockAdvisory } from '@/services/mock/advisory'
+import { createAssistantReply } from '@/services/mock/assistant'
 // In-browser stand-in for the FastAPI backend. Behaves like the real thing: latency, auth,
 // validation, pagination and the standard {detail, error_code} error shape.
-// Only services/api.ts may import this file — pages and components must never.
+// Only services/api.ts may import this file ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â pages and components must never.
 import { safeLocalStorage } from '@/utils/safeStorage'
 import { ApiError } from '@/services/api'
 import { resizeToDataUrl } from '@/services/mock/imageUtils'
 import {
   ensureSeeded,
   loadFeedback,
+  loadFields,
   loadPredictions,
   loadUsers,
   nextId,
   saveFeedback,
+  saveFields,
   savePredictions,
   saveUsers,
+  type StoredField,
   type StoredPrediction,
   type StoredUser,
 } from '@/services/mock/mockDb'
 import { CONFIDENCE_THRESHOLD, DISEASES, findDisease, toDiseaseInfo } from '@/services/mock/seed'
 import type {
+  AnalyticsRange,
   Disease,
   FeedbackOut,
   PaginatedPredictions,
@@ -26,6 +33,7 @@ import type {
   SortBy,
   SortOrder,
   Token,
+  UserAnalytics,
   UserProfile,
   UserSettings,
   UserStats,
@@ -39,10 +47,29 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // ---------- helpers ----------
 
-const sleep = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms))
+
+const sleepWithSignal = (ms: number, signal?: AbortSignal) =>
+  new Promise<void>((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(new DOMException('The operation was aborted.', 'AbortError'))
+      return
+    }
+
+    const timer = window.setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort)
+      resolve()
+    }, ms)
+
+    const onAbort = () => {
+      window.clearTimeout(timer)
+      signal?.removeEventListener('abort', onAbort)
+      reject(new DOMException('The operation was aborted.', 'AbortError'))
+    }
+
+    signal?.addEventListener('abort', onAbort, { once: true })
+  })
 const randBetween = (min: number, max: number) => min + Math.random() * (max - min)
 const round4 = (n: number) => Math.round(n * 10_000) / 10_000
-const pickRandom = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)] as T
 
 function asRecord(body: unknown): Record<string, unknown> {
   return body !== null && typeof body === 'object' && !(body instanceof FormData)
@@ -158,7 +185,7 @@ function register(body: unknown): Token {
     id: nextId(users),
     name,
     email,
-    password, // MOCK ONLY — the real backend hashes passwords.
+    password, // MOCK ONLY ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the real backend hashes passwords.
     phone: optionalString(b.phone),
     location: optionalString(b.location),
     profile_photo_url: null,
@@ -244,7 +271,7 @@ function checkImage(file: File): void {
     throw new ApiError(400, 'Please upload a JPEG, PNG, or WEBP image', 'INVALID_FILE_TYPE')
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    throw new ApiError(413, `File is too large — maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
+    throw new ApiError(413, `File is too large ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
   }
 }
 
@@ -271,6 +298,263 @@ function stats(user: StoredUser): UserStats {
   return { total_scans: mine.length, diseases_detected: mine.length - healthy, healthy_confirmed: healthy }
 }
 
+// ---------- analytics ----------
+
+function analytics(user: StoredUser, params: URLSearchParams): UserAnalytics {
+  const rangeValue = params.get('range') ?? '7d'
+
+  if (!['7d', '30d', '90d'].includes(rangeValue)) {
+    throw validation('range must be one of: 7d, 30d, 90d')
+  }
+
+  const range = rangeValue as AnalyticsRange
+  const days = range === '7d' ? 7 : range === '30d' ? 30 : 90
+
+  // Use UTC calendar days consistently for date grouping.
+  const today = new Date()
+  const end = new Date(Date.UTC(
+    today.getUTCFullYear(),
+    today.getUTCMonth(),
+    today.getUTCDate(),
+  ))
+
+  const start = new Date(end)
+  start.setUTCDate(start.getUTCDate() - (days - 1))
+
+  const previousEnd = new Date(start)
+  previousEnd.setUTCDate(previousEnd.getUTCDate() - 1)
+
+  const previousStart = new Date(previousEnd)
+  previousStart.setUTCDate(previousStart.getUTCDate() - (days - 1))
+
+  const dateKey = (date: Date) => date.toISOString().slice(0, 10)
+
+  const mine = loadPredictions().filter((p) => p.user_id === user.id)
+
+  const currentScans = mine.filter((p) => {
+    const date = p.created_at.slice(0, 10)
+    return date >= dateKey(start) && date <= dateKey(end)
+  })
+
+  const previousScans = mine.filter((p) => {
+    const date = p.created_at.slice(0, 10)
+    return date >= dateKey(previousStart) && date <= dateKey(previousEnd)
+  })
+  
+  
+    const countHealth = (items: StoredPrediction[]) => {
+    const healthyCount = items.filter(isHealthy).length
+
+    return {
+      diseases: items.length - healthyCount,
+      healthy: healthyCount,
+    }
+  }
+
+  const currentHealth = countHealth(currentScans)
+  const previousHealth = countHealth(previousScans)
+  const average = (items: StoredPrediction[]) =>
+    items.length
+      ? items.reduce((sum, item) => sum + item.confidence, 0) / items.length
+      : 0
+
+  // Fill every date in the selected period, including days with zero scans.
+  const dailyMap = new Map<string, number>()
+
+  for (let i = 0; i < days; i++) {
+    const date = new Date(start)
+    date.setUTCDate(date.getUTCDate() + i)
+    dailyMap.set(dateKey(date), 0)
+  }
+
+  currentScans.forEach((scan) => {
+    const key = scan.created_at.slice(0, 10)
+    dailyMap.set(key, (dailyMap.get(key) ?? 0) + 1)
+  })
+
+  const countBy = (items: StoredPrediction[], getLabel: (item: StoredPrediction) => string) => {
+    const counts = new Map<string, number>()
+
+    items.forEach((item) => {
+      const label = getLabel(item)
+      counts.set(label, (counts.get(label) ?? 0) + 1)
+    })
+
+    return [...counts.entries()]
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => b.count - a.count)
+  }
+
+  const confidenceDistribution = Array.from({ length: 10 }, (_, index) => {
+    const min = index / 10
+    const max = (index + 1) / 10
+
+    return {
+      bucket: `${index * 10}Ã¢â‚¬â€œ${(index + 1) * 10}%`,
+      min,
+      max,
+      count: currentScans.filter((scan) =>
+        index === 9
+          ? scan.confidence >= min && scan.confidence <= 1
+          : scan.confidence >= min && scan.confidence < max,
+      ).length,
+    }
+  })
+  return {
+    range,
+    start_date: dateKey(start),
+    end_date: dateKey(end),
+    total_scans: currentScans.length,
+    previous_total_scans: previousScans.length,
+    diseases_detected: currentHealth.diseases,
+    previous_diseases_detected: previousHealth.diseases,
+    healthy_confirmed: currentHealth.healthy,
+    previous_healthy_confirmed: previousHealth.healthy,
+    average_confidence: average(currentScans),
+    previous_average_confidence: average(previousScans),
+    daily_scans: [...dailyMap.entries()].map(([date, count]) => ({ date, count })),
+    disease_distribution: countBy(currentScans, (scan) => scan.disease),
+    crop_breakdown: countBy(currentScans, (scan) => scan.crop),
+    confidence_distribution: confidenceDistribution,
+  }
+}
+
+
+// ---------- fields ----------
+
+function getOwnField(user: StoredUser, id: number): StoredField {
+  const field = loadFields().find((item) => item.id === id && item.user_id === user.id)
+  if (!field) throw new ApiError(404, 'Field not found', 'FIELD_NOT_FOUND')
+  return deriveFieldHealth(field)
+}
+
+function deriveFieldHealth(field: StoredField): StoredField {
+  const scans = loadPredictions()
+    .filter((scan) => scan.user_id === field.user_id && scan.field_id === field.id)
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+
+  const latestConfident = scans.find((scan) => scan.is_confident)
+
+  let health_status: StoredField['health_status'] = 'unknown'
+
+  if (latestConfident) {
+    if (isHealthy(latestConfident)) {
+      health_status = 'healthy'
+    } else if (
+      latestConfident.severity === 'high'
+    ) {
+      health_status = 'critical'
+    } else {
+      health_status = 'attention'
+    }
+  }
+
+  return {
+    ...field,
+    health_status,
+    last_scan_at: scans[0]?.created_at ?? null,
+  }
+}
+
+function listOwnFields(user: StoredUser): StoredField[] {
+  return loadFields()
+    .filter((field) => field.user_id === user.id)
+    .map(deriveFieldHealth)
+}
+
+function createOwnField(user: StoredUser, body: unknown): StoredField {
+  const b = asRecord(body)
+  const name = optionalString(b.name)
+  const crop = optionalString(b.crop)
+  const location = optionalString(b.location)
+  const area = Number(b.area)
+
+  if (!name || name.length > 80) throw validation('Field name is required and must be at most 80 characters')
+  if (!crop || !DISEASES.some((d) => d.crop === crop)) throw validation('Select a supported crop')
+  if (!Number.isFinite(area) || area <= 0 || area > 100000) throw validation('Area must be a positive number')
+  if (!location || location.length > 120) throw validation('Location is required and must be at most 120 characters')
+
+  const fields = loadFields()
+  const now = new Date().toISOString()
+  const field: StoredField = {
+    id: nextId(fields),
+    user_id: user.id,
+    name,
+    crop,
+    area,
+    location,
+    health_status: 'unknown',
+    last_scan_at: null,
+    created_at: now,
+    updated_at: now,
+  }
+
+  saveFields([...fields, field])
+  return deriveFieldHealth(field)
+}
+
+function updateOwnField(user: StoredUser, id: number, body: unknown): StoredField {
+  const current = getOwnField(user, id)
+  const b = asRecord(body)
+  const allowed = ['name', 'crop', 'area', 'location']
+
+  if (Object.keys(b).some((key) => !allowed.includes(key))) {
+    throw validation('Invalid field update properties')
+  }
+
+  const updated = { ...current }
+
+  if ('name' in b) {
+    const name = optionalString(b.name)
+    if (!name || name.length > 80) throw validation('Field name is required and must be at most 80 characters')
+    updated.name = name
+  }
+
+  if ('crop' in b) {
+    if (typeof b.crop !== 'string' || !DISEASES.some((d) => d.crop === b.crop)) {
+      throw validation('Select a supported crop')
+    }
+    updated.crop = b.crop
+  }
+
+  if ('area' in b) {
+    const area = Number(b.area)
+    if (!Number.isFinite(area) || area <= 0 || area > 100000) {
+      throw validation('Area must be a positive number')
+    }
+    updated.area = area
+  }
+
+  if ('location' in b) {
+    const location = optionalString(b.location)
+    if (!location || location.length > 120) throw validation('Location is required and must be at most 120 characters')
+    updated.location = location
+  }
+
+  updated.updated_at = new Date().toISOString()
+  saveFields(loadFields().map((field) =>
+    field.id === id && field.user_id === user.id ? updated : field
+  ))
+
+  return deriveFieldHealth(updated)
+}
+
+function deleteOwnField(user: StoredUser, id: number): { ok: true } {
+  getOwnField(user, id)
+
+  // Keep scans; only remove their field association.
+  savePredictions(loadPredictions().map((scan) =>
+    scan.user_id === user.id && scan.field_id === id
+      ? { ...scan, field_id: null }
+      : scan
+  ))
+
+  saveFields(loadFields().filter((field) =>
+    !(field.id === id && field.user_id === user.id)
+  ))
+
+  return { ok: true }
+}
 // ---------- predictions ----------
 
 function history(user: StoredUser, params: URLSearchParams): PaginatedPredictions {
@@ -285,11 +569,16 @@ function history(user: StoredUser, params: URLSearchParams): PaginatedPrediction
 
   const crop = params.get('crop')?.toLowerCase()
   const disease = params.get('disease')?.toLowerCase()
+  const bookmarkedParam = params.get('bookmarked')
+  if (bookmarkedParam !== null && bookmarkedParam !== 'true' && bookmarkedParam !== 'false') throw validation('bookmarked must be true or false')
+  const tags = [...new Set(params.getAll('tag').map((tag) => tag.trim().toLowerCase()).filter(Boolean))]
   const filtered = loadPredictions().filter(
     (p) =>
       p.user_id === user.id &&
       (!crop || p.crop.toLowerCase() === crop) &&
-      (!disease || p.disease.toLowerCase() === disease),
+      (!disease || p.disease.toLowerCase() === disease) &&
+      (bookmarkedParam === null || (p.is_bookmarked ?? false) === (bookmarkedParam === 'true')) &&
+      tags.every((tag) => (p.tags ?? []).includes(tag)),
   )
 
   const dir = sortOrder === 'asc' ? 1 : -1
@@ -317,24 +606,39 @@ function getOwnPrediction(user: StoredUser, id: number): StoredPrediction {
   return found
 }
 
-/** Deterministic-from-filename demo "model". Replaced by the real backend later. */
-function fakeInference(fileName: string): { disease: Disease; confidence: number } {
-  const name = fileName.toLowerCase()
-  const crops = ['tomato', 'potato', 'corn'].filter((c) => name.includes(c))
-  let candidates = DISEASES.filter((d) => crops.length === 0 || crops.includes(d.crop.toLowerCase()))
-  if (name.includes('healthy')) candidates = candidates.filter((d) => d.is_healthy)
-  const disease = pickRandom(candidates.length > 0 ? candidates : DISEASES)
-  const confidence = name.includes('uncertain') ? randBetween(0.41, 0.62) : randBetween(0.78, 0.98)
+/** Stable demo inference based on the uploaded image bytes. */
+async function hashImage(file: File): Promise<number> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  let hash = 2166136261
+
+  for (const byte of bytes) {
+    hash = Math.imul(hash ^ byte, 16777619)
+  }
+
+  return hash >>> 0
+}
+
+function fakeInference(imageHash: number, cropHint?: string): { disease: Disease; confidence: number } {
+  const cropNames = Array.from(new Set(DISEASES.map((d) => d.crop)))
+  const selectedCrop = cropHint?.trim().toLowerCase() || cropNames[imageHash % cropNames.length]?.toLowerCase()
+
+  const matching = DISEASES.filter((d) =>
+    !selectedCrop || d.crop.toLowerCase() === selectedCrop,
+  )
+  const candidates = matching.length > 0 ? matching : DISEASES
+  const disease = candidates[imageHash % candidates.length]
+  const confidence = 0.78 + ((imageHash >>> 8) % 2000) / 10000
+
   return { disease, confidence: round4(confidence) }
 }
 
-async function predict(user: StoredUser, body: unknown): Promise<Prediction> {
+async function predict(user: StoredUser, body: unknown, signal?: AbortSignal): Promise<Prediction> {
   const file = getFile(body)
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
     throw new ApiError(415, 'Unsupported file type. Please upload a JPEG, PNG, or WEBP image', 'UNSUPPORTED_MEDIA_TYPE')
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    throw new ApiError(413, `File is too large — maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
+    throw new ApiError(413, `File is too large ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
   }
   const imageUrl = await safeResize(file, 480)
 
@@ -344,11 +648,19 @@ async function predict(user: StoredUser, body: unknown): Promise<Prediction> {
     throw new ApiError(500, 'Prediction failed. Please try again.', 'INFERENCE_FAILED')
   }
 
-  const { disease, confidence } = fakeInference(file.name)
+  const cropHint = body instanceof FormData ? body.get('crop_hint') : null
+  const rawFieldId = body instanceof FormData ? body.get('field_id') : null
+  const fieldId = rawFieldId === null || rawFieldId === '' ? null : Number(rawFieldId)
+  if (fieldId !== null && (!Number.isInteger(fieldId) || !loadFields().some((field) => field.id === fieldId && field.user_id === user.id))) {
+    throw validation('Selected field does not exist')
+  }
+  const imageHash = await hashImage(file)
+  const { disease, confidence } = fakeInference(imageHash, typeof cropHint === 'string' ? cropHint : undefined)
   const all = loadPredictions()
   const record: StoredPrediction = {
     id: nextId(all),
     user_id: user.id,
+    field_id: fieldId,
     crop: disease.crop,
     disease: disease.disease,
     confidence,
@@ -356,7 +668,13 @@ async function predict(user: StoredUser, body: unknown): Promise<Prediction> {
     image_url: imageUrl,
     created_at: new Date().toISOString(),
     disease_info: toDiseaseInfo(disease),
+    severity: disease.is_healthy ? 'none' : confidence >= 0.85 ? 'low' : confidence >= 0.65 ? 'moderate' : 'high',
+    alternatives: DISEASES.filter((candidate) => candidate.crop === disease.crop && candidate.disease !== disease.disease).slice(0, 2).map((candidate, index) => ({ disease: candidate.disease, confidence: round4(confidence * (index === 0 ? 0.7 : 0.45)) })),
   }
+  if (signal?.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError')
+  }
+
   savePredictions([...all, record])
   return stripOwner(record)
 }
@@ -383,6 +701,24 @@ function submitFeedback(user: StoredUser, predictionId: number, body: unknown): 
   return { id: record.id, prediction_id: predictionId, is_correct: record.is_correct }
 }
 
+
+function deletePrediction(user: StoredUser, id: number): { ok: true } {
+  getOwnPrediction(user, id)
+
+  savePredictions(
+    loadPredictions().filter(
+      (prediction) => !(prediction.id === id && prediction.user_id === user.id),
+    ),
+  )
+
+  saveFeedback(
+    loadFeedback().filter(
+      (feedback) => !(feedback.prediction_id === id && feedback.user_id === user.id),
+    ),
+  )
+
+  return { ok: true }
+}
 // ---------- router ----------
 
 export async function mockRequest(
@@ -390,12 +726,40 @@ export async function mockRequest(
   path: string,
   body: unknown,
   token: string | null,
+  options?: {
+    signal?: AbortSignal
+    onProgress?: (stage: 'uploading' | 'preprocessing' | 'running-model' | 'preparing-recommendations') => void
+  }
 ): Promise<unknown> {
   ensureSeeded()
   const url = new URL(path, 'http://mock.local')
   const route = `${method.toUpperCase()} ${url.pathname}`
 
-  await sleep(route === 'POST /predict' ? randBetween(1800, 2800) : randBetween(350, 800))
+  if (route === 'POST /predict') {
+    const stages = [
+      'uploading',
+      'preprocessing',
+      'running-model',
+      'preparing-recommendations',
+    ] as const
+    const totalDelay = randBetween(1800, 2800)
+
+    for (const stage of stages) {
+      if (options?.signal?.aborted) {
+        throw new DOMException('The operation was aborted.', 'AbortError')
+      }
+      options?.onProgress?.(stage)
+      await sleepWithSignal(totalDelay / stages.length, options?.signal)
+    }
+  } else if (route === 'POST /assistant/chat') {
+    await sleepWithSignal(randBetween(600, 1400), options?.signal)
+  } else {
+    await sleepWithSignal(randBetween(350, 800), options?.signal)
+  }
+
+  if (options?.signal?.aborted) {
+    throw new DOMException('The operation was aborted.', 'AbortError')
+  }
 
   // Demo toggle: every request fails until it is switched off again.
   if (safeLocalStorage.getItem(OFFLINE_KEY) === 'true') {
@@ -406,18 +770,107 @@ export async function mockRequest(
   if (route === 'POST /auth/register') return register(body)
   if (route === 'POST /auth/login') return login(body)
   if (route === 'GET /diseases') return DISEASES
+  const diseaseDetailRoute = /^GET \/diseases\/(\d+)$/.exec(route)
+  if (diseaseDetailRoute) {
+    const disease = DISEASES.find((item) => item.id === Number(diseaseDetailRoute[1]))
+    if (!disease) throw new ApiError(404, 'Disease not found', 'NOT_FOUND')
+    return disease
+  }
   if (route === 'POST /auth/forgot-password') return forgotPassword(body)
   if (route === 'POST /support/contact') return contact(body)
 
   // Everything below needs a valid token.
   const user = authenticate(token)
 
+  if (route === 'POST /assistant/chat') {
+    const payload = body as Record<string, unknown> | null
+
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      throw validation('A chat message is required')
+    }
+
+    const message = typeof payload.message === 'string' ? payload.message.trim() : ''
+
+    if (!message || message.length > 500) {
+      throw validation('message must contain between 1 and 500 characters')
+    }
+
+    let prediction
+    if (payload.prediction_id !== undefined) {
+      if (!Number.isInteger(payload.prediction_id) || Number(payload.prediction_id) <= 0) {
+        throw validation('prediction_id must be a positive integer')
+      }
+      prediction = getOwnPrediction(user, Number(payload.prediction_id))
+    }
+
+    return createAssistantReply(message, prediction)
+  }
+  // Field management
+  if (route === 'GET /fields') return listOwnFields(user)
+  if (route === 'POST /fields') return createOwnField(user, body)
+
+  const fieldRoute = /^(GET|PATCH|DELETE) \/fields\/(\d+)$/.exec(route)
+  if (fieldRoute) {
+    const fieldId = Number(fieldRoute[2])
+    if (fieldRoute[1] === 'GET') return getOwnField(user, fieldId)
+    if (fieldRoute[1] === 'PATCH') return updateOwnField(user, fieldId, body)
+    if (fieldRoute[1] === 'DELETE') return deleteOwnField(user, fieldId)
+  }
+
+
+  if (route === 'POST /users/me/password') {
+    const b = asRecord(body)
+    const current = typeof b.current_password === 'string' ? b.current_password : ''
+    const next = typeof b.new_password === 'string' ? b.new_password : ''
+    if (current !== user.password) {
+      throw new ApiError(400, 'Unable to verify the current password. Please check it and try again.', 'INVALID_CURRENT_PASSWORD')
+    }
+    if (next.length < 8 || !/[A-Za-z]/.test(next) || !/\d/.test(next)) {
+      throw validation('Password must be at least 8 characters with at least one letter and one number')
+    }
+    if (next === current) throw validation('Choose a password different from your current password')
+    saveUsers(loadUsers().map((item) => item.id === user.id ? { ...item, password: next } : item))
+    return { ok: true }
+  }
+  if (route === 'GET /users/me/export') {
+    return {
+      exported_at: new Date().toISOString(),
+      user: publicUser(user),
+      predictions: loadPredictions().filter((item) => item.user_id === user.id).map(stripOwner),
+      fields: loadFields().filter((item) => item.user_id === user.id).map(({ user_id: _owner, ...item }) => item),
+      feedback: loadFeedback().filter((item) => item.user_id === user.id).map(({ user_id: _owner, ...item }) => item),
+      notifications: listNotifications(user.id),
+    }
+  }
+  if (route === 'DELETE /users/me') {
+    saveUsers(loadUsers().filter((item) => item.id !== user.id))
+    savePredictions(loadPredictions().filter((item) => item.user_id !== user.id))
+    saveFields(loadFields().filter((item) => item.user_id !== user.id))
+    saveFeedback(loadFeedback().filter((item) => item.user_id !== user.id))
+    removeUserNotifications(user.id)
+    return { ok: true }
+  }
   if (route === 'GET /users/me') return publicUser(user)
   if (route === 'PUT /users/me') return updateMe(user, body)
   if (route === 'POST /users/me/photo') return uploadPhoto(user, body)
   if (route === 'GET /users/me/stats') return stats(user)
+  if (route === 'GET /users/me/analytics') return analytics(user, url.searchParams)
+  if (route === 'GET /advisory') {
+    const location = (url.searchParams.get('location') ?? '').trim()
+    if (!location) throw validation('location is required')
+    const advisory = createMockAdvisory(location)
+    for (const risk of advisory.disease_risk) {
+      if (risk.level === 'high') {
+        addWeatherRiskNotification(user.id, risk.id, risk.label, risk.reason)
+      }
+    }
+    return advisory
+  }
   if (route === 'POST /predict') {
-    const result = await predict(user, body)
+    const result = await predict(user, body, options?.signal)
+    if (options?.signal?.aborted) {
+      throw new DOMException('The operation was aborted.', 'AbortError')
+    }
     addScanNotification(user.id, result.crop, result.disease)
     return result
   }
@@ -433,12 +886,68 @@ export async function mockRequest(
   }
   if (route === 'GET /predictions/history') return history(user, url.searchParams)
 
-  const byId = /^(GET|POST) \/predictions\/(\d+)(\/feedback)?$/.exec(route)
+  const byId = /^(GET|POST|DELETE|PATCH) \/predictions\/(\d+)(\/feedback)?$/.exec(route)
   if (byId) {
     const id = Number(byId[2])
+    if (byId[1] === 'PATCH' && !byId[3]) {
+      const current = getOwnPrediction(user, id)
+      const update = (body ?? {}) as Record<string, unknown>
+      const allowed = ['treatment_completed', 'is_bookmarked', 'note', 'tags', 'field_id']
+      if (!update || typeof update !== 'object' || Array.isArray(update) ||
+        Object.keys(update).some((key) => !allowed.includes(key))) {
+        throw validation('Invalid prediction update fields')
+      }
+      if ('treatment_completed' in update &&
+        (!Array.isArray(update.treatment_completed) || !update.treatment_completed.every((item) => typeof item === 'string'))) {
+        throw validation('treatment_completed must be an array of strings')
+      }
+      if ('is_bookmarked' in update && typeof update.is_bookmarked !== 'boolean') {
+        throw validation('is_bookmarked must be a boolean')
+      }
+      if ('note' in update && (typeof update.note !== 'string' || update.note.length > 500)) {
+        throw validation('note must be a string of at most 500 characters')
+      }
+      if ('tags' in update && (!Array.isArray(update.tags) || update.tags.length > 5 ||
+        !update.tags.every((item) => typeof item === 'string' && item.trim().length > 0 && item.trim().length <= 20))) {
+        throw validation('tags must contain at most 5 non-empty strings of at most 20 characters')
+      }
+
+      if ('field_id' in update && update.field_id !== null) {
+        if (!Number.isInteger(update.field_id) ||
+          !loadFields().some((field) => field.id === update.field_id && field.user_id === user.id)) {
+          throw validation('field_id must refer to one of your fields or be null')
+        }
+      }
+      const normalizedTags = 'tags' in update
+        ? [...new Set((update.tags as string[]).map((item) => item.trim().toLowerCase()))]
+        : current.tags ?? []
+      if (normalizedTags.length > 5) throw validation('tags must contain at most 5 unique tags')
+
+      const updated = {
+        ...current,
+        ...('treatment_completed' in update ? { treatment_completed: [...new Set(update.treatment_completed as string[])] } : {}),
+        ...('is_bookmarked' in update ? { is_bookmarked: update.is_bookmarked as boolean } : {}),
+        ...('note' in update ? { note: update.note as string } : {}),
+        ...('tags' in update ? { tags: normalizedTags } : {}),
+        ...('field_id' in update ? { field_id: update.field_id as number | null } : {}),
+      }
+      savePredictions(loadPredictions().map((item) =>
+        item.id === id && item.user_id === user.id ? updated : item
+      ))
+      return stripOwner(updated)
+    }
     if (byId[1] === 'GET' && !byId[3]) return stripOwner(getOwnPrediction(user, id))
+    if (byId[1] === 'DELETE' && !byId[3]) return deletePrediction(user, id)
+
     if (byId[1] === 'POST' && byId[3]) return submitFeedback(user, id, body)
   }
 
   throw new ApiError(404, 'Route not found', 'NOT_FOUND')
 }
+
+
+
+
+
+
+

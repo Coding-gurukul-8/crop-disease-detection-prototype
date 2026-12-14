@@ -1,0 +1,25 @@
+{
+  "title": "Scan result",
+  "confidence": "Confidence",
+  "disease": "Detected disease",
+  "backDashboard": "Back to dashboard",
+  "compare": {
+    "prompt": "Want to track how this crop has changed?",
+    "action": "Compare with previous scan of this crop"
+  },
+  "learnDisease": "Learn more about this disease",
+  "confirmDelete": "Permanently delete this scan and its feedback? This action cannot be undone.",
+  "deleteFailed": "Could not delete this scan.",
+  "notFound": "Prediction not found",
+  "loading": "Loading result",
+  "backHistory": "Back to History",
+  "deleting": "Deleting…",
+  "deleteScan": "Delete scan",
+  "defaultUser": "CropCare user",
+  "actions": "Result actions",
+  "scanAnother": "Scan another",
+  "scan": "Scan",
+  "savePrint": "Save / Print",
+  "print": "Print",
+  "askAgriBot": "Ask AgriBot"
+}

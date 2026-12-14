@@ -18,7 +18,7 @@ The backend and ML model are not built yet, so with `VITE_USE_MOCK=true` every r
 
 Other variables: `VITE_API_BASE_URL` (backend URL), `VITE_MAX_UPLOAD_SIZE_MB` (client-side upload limit).
 
-Design tokens are documented in `src/DESIGN_TOKENS.md`. The full build plan is in `PROMPTS.md`.
+Design tokens are documented in `src/DESIGN_TOKENS.md`.
 
 ## Auth, layout and toasts
 
@@ -55,3 +55,7 @@ Design tokens are documented in `src/DESIGN_TOKENS.md`. The full build plan is i
 See `DEMO_SCRIPT.md`, `KNOWN_ISSUES.md`, `RESPONSIVE_NOTES.md` and `API_CONTRACT.md`.
 
 Production build (gzip): JS 71.9 kB, CSS 4.7 kB, plus mock chunks of 6.1 kB.
+
+## Environment
+
+Copy `.env.example` to `.env` before running (`copy .env.example .env` in PowerShell). `VITE_USE_MOCK=true` runs the app on built-in sample data with no backend. If `.env` is missing the app tries to reach a real backend at `VITE_API_BASE_URL` and requests to `localhost:8000` will fail. Restart `npm run dev` after editing `.env`.

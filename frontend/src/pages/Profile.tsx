@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import DemoTools from '@/components/DemoTools'
 import { USE_MOCK } from '@/services/api'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -19,11 +20,12 @@ function Field({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-const notSet = <span className="italic text-ink-muted">Not set</span>
+const notSet = <span className="italic text-ink-muted">{/* translated in component */}</span>
 
 /** Reads from authStore.user, so saves and uploads show here and in the Navbar at once. */
 export default function Profile() {
-  useDocumentTitle('Profile — CropCare')
+  const { t } = useTranslation('profile')
+  useDocumentTitle(`${t('title')} — CropCare`)
   const { user } = useAuth()
   const [editing, setEditing] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -34,14 +36,14 @@ export default function Profile() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-2xl font-bold">Profile</h1>
+      <h1 className="text-2xl font-bold">{t("title")}</h1>
       <Card className="space-y-6">
         <div className="flex flex-col items-center gap-4 sm:flex-row">
           <ProfilePhoto user={user} disabled={saving} uploading={uploading} onUploadingChange={setUploading} />
           <div className="min-w-0 text-center sm:text-left">
             <p className="break-words text-xl font-semibold text-ink">{user.name}</p>
             <p className="break-all text-ink-muted">{user.email}</p>
-            <p className="text-xs text-ink-muted">Email cannot be changed</p>
+            <p className="text-xs text-ink-muted">{t("emailCannotChange")}</p>
           </div>
         </div>
 
@@ -50,9 +52,9 @@ export default function Profile() {
         ) : (
           <>
             <dl className="grid gap-4 sm:grid-cols-2">
-              <Field label="Phone">{user.phone || notSet}</Field>
-              <Field label="Location">{user.location || notSet}</Field>
-              <Field label="Preferred crops">
+              <Field label={t("phone")}>{user.phone || notSet}</Field>
+              <Field label={t("location")}>{user.location || notSet}</Field>
+              <Field label={t("preferredCrops")}>
                 {user.preferred_crops.length === 0 ? (
                   notSet
                 ) : (
@@ -78,8 +80,8 @@ export default function Profile() {
         )}
 
         <div className="border-t border-line pt-4 text-sm text-ink-muted">
-          <p>Member since {formatDate(user.created_at)}</p>
-          <p>{user.last_login_at ? `Last login: ${formatDate(user.last_login_at)}` : 'This is your first login'}</p>
+          <p>{t("memberSince", { date: formatDate(user.created_at) })}</p>
+          <p>{user.last_login_at ? t("lastLogin", { date: formatDate(user.last_login_at) }) : t("firstLogin")}</p>
         </div>
       </Card>
       {USE_MOCK && <DemoTools />}

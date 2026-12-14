@@ -1,8 +1,12 @@
+
 // The single chokepoint for every API call. Pages/components only use the helpers exported here.
 // VITE_USE_MOCK=true  -> requests are answered by the in-browser mock (services/mock/mockApi.ts)
 // VITE_USE_MOCK=false -> requests go to the real backend at VITE_API_BASE_URL
+import type { AssistantChatRequest, AssistantChatResponse } from '@/types/assistant'
 import { useAuthStore } from '@/store/authStore'
+import { isOfflineCacheablePath, readOfflineApiCache, writeOfflineApiCache } from '@/services/offlineApiCache'
 import type {
+  AnalyticsRange,
   AppNotification,
   ContactRequest,
   OkResponse,
@@ -15,16 +19,28 @@ import type {
   Prediction,
   RegisterRequest,
   Token,
+  UserAnalytics,
   UserProfile,
   UserStats,
   UserUpdate,
+  CropField,
+FieldCreate,
+FieldUpdate,
 } from '@/types'
+import type { WeatherAdvisory } from '@/types/advisory'
 
 const BASE_URL = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000').replace(/\/$/, '')
 /** True while requests are answered by the in-browser mock (prototype mode). */
 export const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
 
 const NETWORK_ERROR_MESSAGE = 'Unable to reach the server. Please check your connection and try again.'
+
+export type ScanStage = 'uploading' | 'preprocessing' | 'running-model' | 'preparing-recommendations'
+
+export interface ApiPostFormDataOptions {
+  signal?: AbortSignal
+  onProgress?: (stage: ScanStage) => void
+}
 
 export class ApiError extends Error {
   status: number
@@ -69,17 +85,17 @@ async function toApiError(response: Response): Promise<ApiError> {
       if (typeof body.error_code === 'string') errorCode = body.error_code
     }
   } catch {
-    // Body was not JSON — keep the status text.
+    // Body was not JSON ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â keep the status text.
   }
   return new ApiError(response.status, detail, errorCode)
 }
 
-async function send<T>(path: string, options: RequestInit, token: string | null): Promise<T> {
+async function send<T>(path: string, options: RequestInit, token: string | null, onProgress?: (stage: ScanStage) => void): Promise<T> {
   const method = (options.method ?? 'GET').toUpperCase()
 
   if (USE_MOCK) {
     const { mockRequest } = await import('@/services/mock/mockApi')
-    return (await mockRequest(method, path, parseMockBody(options.body), token)) as T
+    return (await mockRequest(method, path, parseMockBody(options.body), token, { signal: options.signal ?? undefined, onProgress })) as T
   }
 
   const headers = new Headers(options.headers)
@@ -110,11 +126,33 @@ export async function apiRequest<T>(
   path: string,
   options: RequestInit = {},
   tokenOverride?: string,
+  onProgress?: (stage: ScanStage) => void,
 ): Promise<T> {
-  const storedToken = useAuthStore.getState().token
+    const auth = useAuthStore.getState()
+  const storedToken = auth.token
   const token = tokenOverride ?? storedToken
+  const method = (options.method ?? 'GET').toUpperCase()
+
+  const cacheUserId =
+    method === 'GET' &&
+    tokenOverride === undefined &&
+    token !== null &&
+    token === storedToken &&
+    auth.isAuthenticated &&
+    auth.user?.id !== undefined &&
+    auth.user?.id !== null &&
+    isOfflineCacheablePath(path)
+      ? String(auth.user.id)
+      : null
+
   try {
-    return await send<T>(path, options, token)
+    const data = await send<T>(path, options, token, onProgress)
+
+    if (cacheUserId) {
+      writeOfflineApiCache(cacheUserId, path, data)
+    }
+
+    return data
   } catch (error) {
     if (
       token &&
@@ -124,7 +162,18 @@ export async function apiRequest<T>(
       error.errorCode === 'NOT_AUTHENTICATED'
     ) {
       useAuthStore.getState().logout()
+      throw error
     }
+
+    const networkFailure =
+      (error instanceof ApiError && error.status === 0) ||
+      (typeof navigator !== 'undefined' && navigator.onLine === false)
+
+    if (cacheUserId && networkFailure) {
+      const cached = readOfflineApiCache<T>(cacheUserId, path)
+      if (cached) return cached.data
+    }
+
     throw error
   }
 }
@@ -135,11 +184,26 @@ export const apiGet = <T>(path: string, tokenOverride?: string): Promise<T> =>
 export const apiPost = <T>(path: string, body?: unknown): Promise<T> =>
   apiRequest<T>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
 
+export const apiPatch = <T>(path: string, body?: unknown): Promise<T> =>
+  apiRequest<T>(path, { method: 'PATCH', body: body === undefined ? undefined : JSON.stringify(body) })
+
 export const apiPut = <T>(path: string, body?: unknown): Promise<T> =>
   apiRequest<T>(path, { method: 'PUT', body: body === undefined ? undefined : JSON.stringify(body) })
 
-export const apiPostFormData = <T>(path: string, formData: FormData): Promise<T> =>
-  apiRequest<T>(path, { method: 'POST', body: formData })
+export const apiDelete = <T>(path: string): Promise<T> =>
+  apiRequest<T>(path, { method: 'DELETE' })
+
+export const apiPostFormData = <T>(
+  path: string,
+  formData: FormData,
+  requestOptions: ApiPostFormDataOptions = {},
+): Promise<T> =>
+  apiRequest<T>(
+    path,
+    { method: 'POST', body: formData, signal: requestOptions.signal },
+    undefined,
+    requestOptions.onProgress,
+  )
 
 // ---------- Auth helpers (pages call these, never raw paths) ----------
 
@@ -153,6 +217,16 @@ export const fetchCurrentUser = (token?: string): Promise<UserProfile> => apiGet
 // ---------- Profile helpers ----------
 
 export const updateCurrentUser = (body: UserUpdate): Promise<UserProfile> => apiPut<UserProfile>('/users/me', body)
+
+export const changeCurrentUserPassword = (current_password: string, new_password: string): Promise<{ ok: true }> =>
+  apiPost<{ ok: true }>('/users/me/password', { current_password, new_password })
+
+export const exportCurrentUserData = (): Promise<Record<string, unknown>> =>
+  apiGet<Record<string, unknown>>('/users/me/export')
+
+export const deleteCurrentUser = (): Promise<{ ok: true }> =>
+  apiDelete<{ ok: true }>('/users/me')
+
 
 export function uploadProfilePhoto(file: File): Promise<UserProfile> {
   const formData = new FormData()
@@ -173,10 +247,18 @@ export async function resetDemoData(): Promise<void> {
 
 export const fetchStats = (): Promise<UserStats> => apiGet<UserStats>('/users/me/stats')
 
+export const fetchAnalytics = (range: AnalyticsRange): Promise<UserAnalytics> =>
+  apiGet<UserAnalytics>(`/users/me/analytics?range=${range}`)
+
 export function fetchHistory(params: HistoryParams = {}): Promise<PaginatedPredictions> {
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== '') query.set(key, String(value))
+    if (value === undefined || value === '') continue
+    if (Array.isArray(value)) {
+      value.forEach((item) => query.append(key, String(item)))
+    } else {
+      query.set(key, String(value))
+    }
   }
   const qs = query.toString()
   return apiGet<PaginatedPredictions>(`/predictions/history${qs ? `?${qs}` : ''}`)
@@ -184,20 +266,76 @@ export function fetchHistory(params: HistoryParams = {}): Promise<PaginatedPredi
 
 export const fetchPrediction = (id: number): Promise<Prediction> => apiGet<Prediction>(`/predictions/${id}`)
 
+
+export const updatePrediction = (
+  id: number,
+  body: Partial<
+    Pick<
+      Prediction,
+      'is_bookmarked' | 'note' | 'tags' | 'treatment_completed' | 'field_id'
+    >
+  >,
+): Promise<Prediction> => apiPatch<Prediction>(`/predictions/${id}`, body)
+
+export const deletePrediction = (id: number): Promise<{ ok: true }> =>
+  apiDelete<{ ok: true }>(`/predictions/${id}`)
+
 export const fetchDiseases = (): Promise<Disease[]> => apiGet<Disease[]>('/diseases')
+
+export const fetchDisease = (id: number): Promise<Disease> => apiGet<Disease>(`/diseases/${id}`)
+// ---------- Field helpers ----------
+
+export const fetchFields = (): Promise<CropField[]> =>
+  apiGet<CropField[]>('/fields')
+
+export const fetchField = (id: number): Promise<CropField> =>
+  apiGet<CropField>(`/fields/${id}`)
+
+export const createField = (body: FieldCreate): Promise<CropField> =>
+  apiPost<CropField>('/fields', body)
+
+export const updateField = (
+  id: number,
+  body: FieldUpdate,
+): Promise<CropField> =>
+  apiPatch<CropField>(`/fields/${id}`, body)
+
+export const deleteField = (id: number): Promise<{ ok: true }> =>
+  apiDelete<{ ok: true }>(`/fields/${id}`)
+
+
+
+// ---------- Feedback helpers ----------
 
 export const submitFeedback = (predictionId: number, body: FeedbackCreate): Promise<FeedbackOut> =>
   apiPost<FeedbackOut>(`/predictions/${predictionId}/feedback`, body)
 
-export const fetchNotifications = (): Promise<AppNotification[]> => apiGet<AppNotification[]>('/notifications')
-export const markNotificationRead = (id: number): Promise<unknown> => apiPost(`/notifications/${id}/read`, {})
-export const markAllNotificationsRead = (): Promise<unknown> => apiPost('/notifications/read-all', {})
+// ---------- Notification helpers ----------
+
+export const fetchNotifications = (): Promise<AppNotification[]> =>
+  apiGet<AppNotification[]>('/notifications')
+
+export const markNotificationRead = (id: number): Promise<unknown> =>
+  apiPost(`/notifications/${id}/read`, {})
+
+export const markAllNotificationsRead = (): Promise<unknown> =>
+  apiPost('/notifications/read-all', {})
 
 // ---------- Public / support ----------
 
-/** Mock-only for now (P30). Always resolves {ok:true}: the response never reveals whether an account exists. */
 export const requestPasswordReset = (email: string): Promise<OkResponse> =>
   apiPost<OkResponse>('/auth/forgot-password', { email })
 
-/** P32: contact form on the Help page. Public endpoint. */
-export const submitContact = (body: ContactRequest): Promise<OkResponse> => apiPost<OkResponse>('/support/contact', body)
+export const submitContact = (body: ContactRequest): Promise<OkResponse> =>
+  apiPost<OkResponse>('/support/contact', body)
+
+// ---------- Advisory ----------
+
+export const fetchAdvisory = (location: string): Promise<WeatherAdvisory> =>
+  apiGet<WeatherAdvisory>(`/advisory?location=${encodeURIComponent(location)}`)
+/** Send a message to AgriBot. Uses the shared API transport in mock and live modes. */
+export const sendAssistantChat = (
+  body: AssistantChatRequest,
+): Promise<AssistantChatResponse> =>
+  apiPost<AssistantChatResponse>('/assistant/chat', body)
+

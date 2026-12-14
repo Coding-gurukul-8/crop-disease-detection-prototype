@@ -2,7 +2,7 @@ import { safeLocalStorage } from '@/utils/safeStorage'
 import type { AppNotification } from '@/types'
 import { nextId } from '@/services/mock/mockDb'
 
-type Stored = AppNotification & { user_id: number }
+type Stored = AppNotification & { user_id: number; dedupe_key?: string }
 const KEY = 'cropcare-mock-notifications'
 
 const SEEDS: [AppNotification['type'], string, string, number, boolean][] = [
@@ -49,4 +49,63 @@ export function markRead(userId: number, id?: number): number {
     return { ...n, read: true }
   }))
   return matched
+}
+
+// One notification per user, risk, and local calendar day.
+export function addWeatherRiskNotification(
+  userId: number,
+  riskId: string,
+  riskLabel: string,
+  reason: string
+): void {
+  const now = new Date()
+  const localDate = [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, '0'),
+    String(now.getDate()).padStart(2, '0')
+  ].join('-')
+  const dedupeKey = `weather-risk:${userId}:${riskId}:${localDate}`
+  const items = load()
+
+  if (items.some((item) => item.dedupe_key === dedupeKey)) return
+
+  save([
+    ...items,
+    {
+      id: nextId(items),
+      user_id: userId,
+      type: 'weather',
+      title: `${riskLabel}: high sample risk`,
+      body: reason,
+      read: false,
+      created_at: now.toISOString(),
+      dedupe_key: dedupeKey
+    }
+  ])
+}
+
+
+/** Creates an in-app treatment reminder notification. */
+export function addTreatmentReminderNotification(
+  userId: number,
+  stepTitle: string
+): void {
+  const items = load()
+  save([
+    ...items,
+    {
+      id: nextId(items),
+      user_id: userId,
+      type: 'tip',
+      title: 'Treatment reminder',
+      body: stepTitle,
+      read: false,
+      created_at: new Date().toISOString()
+    }
+  ])
+}
+
+/** Removes only one user's notifications. */
+export function removeUserNotifications(userId: number): void {
+  save(load().filter((item) => item.user_id !== userId))
 }

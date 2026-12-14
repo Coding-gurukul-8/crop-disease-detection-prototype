@@ -2,6 +2,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { motion } from 'framer-motion'
 import { useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import AuthShell from '@/components/auth/AuthShell'
 import GoogleButton from '@/components/auth/GoogleButton'
 import Stagger from '@/components/motion/Stagger'
@@ -22,10 +23,9 @@ interface LoginErrors {
   password?: string
 }
 
-const PROFILE_LOAD_ERROR: FormError = { message: 'We could not load your profile. Please try again.', code: null, status: null }
-
 export default function Login() {
-  useDocumentTitle('Log in — CropCare')
+  const { t } = useTranslation('auth')
+  useDocumentTitle(t('login.documentTitle'))
   const location = useLocation()
   const completeAuth = useCompleteAuth()
   const { celebrating, celebrate } = useCelebration()
@@ -38,7 +38,6 @@ export default function Login() {
   const [serverError, setServerError] = useState<FormError | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  // Editing any field clears the server error (and that field's own validation error).
   const edit = (field: keyof LoginErrors, setter: (value: string) => void) => (value: string) => {
     setter(value)
     setServerError(null)
@@ -63,7 +62,7 @@ export default function Login() {
     setErrors(found)
     if (found.email || found.password) {
       shake()
-      return // invalid: no network request
+      return
     }
 
     setSubmitting(true)
@@ -71,7 +70,6 @@ export default function Login() {
 
     let token: string
     try {
-      // Show the backend's generic message as-is: never hint at which credential was wrong.
       token = (await loginUser({ email: email.trim(), password })).access_token
     } catch (error) {
       setServerError(toFormError(error))
@@ -81,49 +79,58 @@ export default function Login() {
     }
 
     try {
-      await completeAuth(token, 'Welcome back!', { remember, beforeCommit: celebrate })
+      await completeAuth(token, t('login.welcome'), { remember, beforeCommit: celebrate })
     } catch {
-      setServerError(PROFILE_LOAD_ERROR) // nothing was stored; submitting again retries
+      setServerError({
+        message: t('shared.profileError'),
+        code: null,
+        status: null,
+      })
       setSubmitting(false)
     }
   }
 
   return (
-    <AuthShell title="Log in" subtitle="Welcome back. Pick up where you left off." celebrating={celebrating} celebrationMessage="Welcome back!">
+    <AuthShell
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
+      celebrating={celebrating}
+      celebrationMessage={t('login.welcome')}
+    >
       <motion.div animate={controls}>
         <form onSubmit={(event) => void handleSubmit(event)} noValidate>
           <Stagger className="space-y-4">
             <Input
-              label="Email"
+              label={t('shared.email')}
               type="email"
               name="email"
               value={email}
               onChange={edit('email', setEmail)}
-              error={errors.email}
+              error={errors.email ? t(errors.email) : undefined}
               placeholder="you@example.com"
               autoComplete="email"
               required
             />
             <Input
-              label="Password"
+              label={t('shared.password')}
               type="password"
               name="password"
               value={password}
               onChange={edit('password', setPassword)}
-              error={errors.password}
+              error={errors.password ? t(errors.password) : undefined}
               autoComplete="current-password"
               required
             />
             <div className="flex flex-wrap items-center justify-between gap-x-4">
-              <Checkbox label="Remember me" name="remember" checked={remember} onChange={setRemember} />
+              <Checkbox label={t('login.remember')} name="remember" checked={remember} onChange={setRemember} />
               <Link to="/forgot-password" className="inline-flex min-h-11 items-center rounded px-1 text-sm font-medium text-primary-700 underline dark:text-primary-300">
-                Forgot password?
+                {t('login.forgotPassword')}
               </Link>
             </div>
             <div className="space-y-4">
               {serverError && <ErrorBanner message={serverError.message} />}
               <Button type="submit" fullWidth loading={submitting}>
-                Log in
+                {t('login.title')}
               </Button>
             </div>
           </Stagger>
@@ -135,9 +142,9 @@ export default function Login() {
       {USE_MOCK && <DemoAccountHint onUse={fillDemoAccount} />}
 
       <p className="mt-5 text-center text-sm text-ink-muted">
-        Don&rsquo;t have an account?{' '}
+        {t('login.noAccount')}{' '}
         <Link to="/signup" state={location.state} className="inline-flex min-h-11 items-center px-1 font-medium text-primary-700 dark:text-primary-300 underline">
-          Sign up
+          {t('login.signupLink')}
         </Link>
       </p>
     </AuthShell>

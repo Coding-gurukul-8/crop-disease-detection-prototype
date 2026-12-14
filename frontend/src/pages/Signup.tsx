@@ -2,6 +2,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { motion } from 'framer-motion'
 import { useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import AuthShell from '@/components/auth/AuthShell'
 import GoogleButton from '@/components/auth/GoogleButton'
 import PasswordStrengthMeter from '@/components/auth/PasswordStrengthMeter'
@@ -30,12 +31,6 @@ type SignupErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassw
 
 const EMPTY_VALUES: SignupValues = { name: '', email: '', password: '', confirmPassword: '', phone: '', location: '' }
 
-const PROFILE_LOAD_ERROR: FormError = {
-  message: 'Your account was created, but we could not finish signing you in. Please try again.',
-  code: null,
-  status: null,
-}
-
 function validate(values: SignupValues): SignupErrors {
   return {
     name: validateName(values.name),
@@ -46,7 +41,8 @@ function validate(values: SignupValues): SignupErrors {
 }
 
 export default function Signup() {
-  useDocumentTitle('Sign up — CropCare')
+  const { t } = useTranslation('auth')
+  useDocumentTitle(t('signup.documentTitle'))
   const location = useLocation()
   const completeAuth = useCompleteAuth()
   const { celebrating, celebrate } = useCelebration()
@@ -56,11 +52,9 @@ export default function Signup() {
   const [errors, setErrors] = useState<SignupErrors>({})
   const [serverError, setServerError] = useState<FormError | null>(null)
   const [submitting, setSubmitting] = useState(false)
-  // Email of an account we already created whose sign-in step failed. Retrying must log in
-  // instead of registering again (which would fail with EMAIL_ALREADY_EXISTS).
+
   const createdEmail = useRef<string | null>(null)
 
-  // Editing any field clears the server error (and that field's own validation error).
   const edit = (field: keyof SignupValues) => (value: string) => {
     setValues((current) => ({ ...current, [field]: value }))
     setServerError(null)
@@ -75,7 +69,7 @@ export default function Signup() {
     setErrors(found)
     if (Object.values(found).some(Boolean)) {
       shake()
-      return // invalid: no network request
+      return
     }
 
     const email = values.email.trim()
@@ -104,68 +98,98 @@ export default function Signup() {
     }
 
     try {
-      await completeAuth(token, 'Account created. Welcome to CropCare!', { beforeCommit: celebrate })
+      await completeAuth(token, t('signup.success'), { beforeCommit: celebrate })
     } catch {
-      setServerError(PROFILE_LOAD_ERROR) // nothing was stored; submitting again retries
+      setServerError({
+        message: t('signup.profileError'),
+        code: null,
+        status: null,
+      })
       setSubmitting(false)
     }
   }
 
   return (
-    <AuthShell title="Create your account" subtitle="Free to try. It takes under a minute." celebrating={celebrating} celebrationMessage="Account created!">
+    <AuthShell
+      title={t('signup.title')}
+      subtitle={t('signup.subtitle')}
+      celebrating={celebrating}
+      celebrationMessage={t('signup.welcome')}
+    >
       <motion.div animate={controls}>
         <form onSubmit={(event) => void handleSubmit(event)} noValidate>
           <Stagger className="space-y-4">
-            <Input label="Name" name="name" value={values.name} onChange={edit('name')} error={errors.name} autoComplete="name" required />
             <Input
-              label="Email"
+              label={t('signup.name')}
+              name="name"
+              value={values.name}
+              onChange={edit('name')}
+              error={errors.name ? t(errors.name) : undefined}
+              autoComplete="name"
+              required
+            />
+            <Input
+              label={t('signup.email')}
               type="email"
               name="email"
               value={values.email}
               onChange={edit('email')}
-              error={errors.email}
+              error={errors.email ? t(errors.email) : undefined}
               placeholder="you@example.com"
               autoComplete="email"
               required
             />
             <div>
               <Input
-                label="Password"
+                label={t('signup.password')}
                 type="password"
                 name="password"
                 value={values.password}
                 onChange={edit('password')}
-                error={errors.password}
-                placeholder="8+ characters, letters and numbers"
+                error={errors.password ? t(errors.password) : undefined}
+                placeholder={t('signup.passwordHint')}
                 autoComplete="new-password"
                 required
               />
               <PasswordStrengthMeter password={values.password} />
             </div>
             <Input
-              label="Confirm password"
+              label={t('signup.confirmPassword')}
               type="password"
               name="confirmPassword"
               value={values.confirmPassword}
               onChange={edit('confirmPassword')}
-              error={errors.confirmPassword}
+              error={errors.confirmPassword ? t(errors.confirmPassword) : undefined}
               autoComplete="new-password"
               required
             />
-            <Input label="Phone (optional)" type="tel" name="phone" value={values.phone} onChange={edit('phone')} autoComplete="tel" />
-            <Input label="Location (optional)" name="location" value={values.location} onChange={edit('location')} autoComplete="address-level2" />
+            <Input
+              label={t('signup.phone')}
+              type="tel"
+              name="phone"
+              value={values.phone}
+              onChange={edit('phone')}
+              autoComplete="tel"
+            />
+            <Input
+              label={t('signup.location')}
+              name="location"
+              value={values.location}
+              onChange={edit('location')}
+              autoComplete="address-level2"
+            />
             <div className="space-y-4">
               {serverError && (
                 <ErrorBanner message={serverError.message}>
                   {serverError.code === 'EMAIL_ALREADY_EXISTS' && (
                     <Link to="/login" state={location.state} className="mt-1 inline-flex min-h-11 items-center font-medium underline">
-                      Log in instead
+                      {t('signup.loginInstead')}
                     </Link>
                   )}
                 </ErrorBanner>
               )}
               <Button type="submit" fullWidth loading={submitting}>
-                Sign up
+                {t('signup.title')}
               </Button>
             </div>
           </Stagger>
@@ -175,9 +199,9 @@ export default function Signup() {
       <GoogleButton />
 
       <p className="mt-5 text-center text-sm text-ink-muted">
-        Already have an account?{' '}
+        {t('signup.alreadyAccount')}{' '}
         <Link to="/login" state={location.state} className="inline-flex min-h-11 items-center px-1 font-medium text-primary-700 dark:text-primary-300 underline">
-          Log in
+          {t('signup.loginLink')}
         </Link>
       </p>
     </AuthShell>

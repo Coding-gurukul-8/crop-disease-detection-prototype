@@ -1,0 +1,31 @@
+{
+  "title": "Your profile",
+  "save": "Save profile",
+  "emailCannotChange": "Email cannot be changed",
+  "phone": "Phone",
+  "location": "Location",
+  "preferredCrops": "Preferred crops",
+  "editProfile": "Edit profile",
+  "replayTour": "Replay tour",
+  "memberSince": "Member since {{date}}",
+  "lastLogin": "Last login: {{date}}",
+  "firstLogin": "This is your first login",
+  "settings": {
+    "sessionNote": "This is the current browser session. Session management is a prototype view.",
+    "dataDescription": "Download a copy of your CropCare data or manage prototype data and your account.",
+    "exportDescription": "Download your profile, scans, fields, feedback and notifications as JSON.",
+    "exportJson": "Export JSON",
+    "replayTourDescription": "Start the guided tour again from your dashboard.",
+    "resetDemoDescription": "Restore the sample prototype data.",
+    "deleteDescription": "Permanently delete this account and its associated prototype data.",
+    "deleteTitle": "Delete your account?",
+    "deleteMessage": "This permanently removes your account, scans, fields, feedback and notifications. This action cannot be undone.",
+    "deletingAccount": "Deleting account…",
+    "accountDeleted": "Account deleted",
+    "deleteFailed": "Could not delete account",
+    "resetMessage": "This restores the shared sample demo database. All locally stored prototype changes will be reset.",
+    "resettingDemo": "Resetting demo data…",
+    "demoReset": "Demo data reset",
+    "resetFailed": "Could not reset demo data"
+  }
+}

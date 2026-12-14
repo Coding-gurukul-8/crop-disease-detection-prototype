@@ -1,0 +1,21 @@
+{
+  "title": "Help center",
+  "faq": {
+    "title": "Frequently asked questions",
+    "searchLabel": "Search help",
+    "searchPlaceholder": "e.g. photo, password, confidence",
+    "categories": "FAQ categories",
+    "all": "All",
+    "questionCount_one": "{{count}} question",
+    "questionCount_other": "{{count}} questions",
+    "match": "match",
+    "noMatches": "No matching questions",
+    "tryAgain": "Try different words, or send us a message below.",
+    "clearSearch": "Clear search"
+  },
+  "metaDescription": "Answers about scanning leaves, reading results and managing your CropCare account, plus a way to contact us.",
+  "subtitle": "Quick answers, photo tips and a way to reach us.",
+  "replayTour": "Replay tour",
+  "photoTips": "Photo tips",
+  "contact": "Contact us"
+}

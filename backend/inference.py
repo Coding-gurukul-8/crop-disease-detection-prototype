@@ -1,3 +1,4 @@
+
 """STAND-IN MODEL. Picks a class from the file name, like the frontend mock; it ignores the pixels.
 
 Replace `predict` with the trained model. Keep the signature: return (crop, disease, confidence 0-1),

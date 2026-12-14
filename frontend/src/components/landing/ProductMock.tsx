@@ -1,8 +1,8 @@
-/**
- * Hero art: a CSS phone frame around an inline-SVG leaf, with the scan-line sweep and a floating
- * result chip. ILLUSTRATIVE ONLY (not a real scan). Animations switch off under reduced motion.
- */
+import { useTranslation } from 'react-i18next'
+
+/** Illustrative hero art only; this is not a real scan result. */
 export default function ProductMock() {
+  const { t } = useTranslation('landing')
   return (
     <figure className="mx-auto w-fit">
       <div className="relative">
@@ -20,14 +20,13 @@ export default function ProductMock() {
             <div className="absolute inset-x-0 top-1/2 h-0.5 rounded-pill bg-primary-300 shadow-glow motion-safe:animate-scan-line motion-safe:top-0" />
           </div>
         </div>
-
         <div className="absolute -right-4 bottom-20 flex items-center gap-2 rounded-pill border border-line bg-surface px-3 py-2 shadow-lift motion-safe:animate-float sm:-right-10">
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-warning-500" />
           <span className="text-sm font-semibold text-ink">Early Blight</span>
           <span className="text-sm text-ink-muted">93%</span>
         </div>
       </div>
-      <figcaption className="mt-4 text-center text-xs text-ink-subtle">Illustration, not a real scan</figcaption>
+      <figcaption className="mt-4 text-center text-xs text-ink-subtle">{t('illustration.caption')}</figcaption>
     </figure>
   )
 }
