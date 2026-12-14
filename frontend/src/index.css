@@ -1,0 +1,88 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* RGB channels so Tailwind alpha modifiers work. */
+  :root {
+    color-scheme: light;
+    --surface: 255 255 255; --surface-muted: 248 250 249; --surface-raised: 255 255 255; --surface-overlay: 255 255 255;
+    --ink: 35 43 39; --ink-muted: 75 86 80; --ink-subtle: 154 165 160; --ink-inverse: 255 255 255;
+    --line: 227 232 229; --line-strong: 205 213 208;
+    --primary-50: 236 248 241; --primary-100: 216 243 220; --primary-200: 183 228 199; --primary-300: 149 213 178; --primary-400: 116 198 157;
+    --primary-500: 82 183 136; --primary-600: 64 145 108; --primary-700: 45 106 79; --primary-800: 27 67 50; --primary-900: 8 28 21;
+  }
+  :root[data-accent="emerald"] {
+    --primary-50: 236 253 245; --primary-100: 209 250 229; --primary-200: 167 243 208; --primary-300: 110 231 183; --primary-400: 52 211 153;
+    --primary-500: 16 185 129; --primary-600: 5 150 105; --primary-700: 4 120 87; --primary-800: 6 95 70; --primary-900: 2 44 34;
+  }
+  :root[data-accent="teal"] {
+    --primary-50: 240 253 250; --primary-100: 204 251 241; --primary-200: 153 246 228; --primary-300: 94 234 212; --primary-400: 45 212 191;
+    --primary-500: 20 184 166; --primary-600: 13 148 136; --primary-700: 15 118 110; --primary-800: 17 94 89; --primary-900: 4 47 46;
+  }
+  /* Contrast on --surface: ink about 14:1, ink-muted about 7:1. */
+  .dark {
+    color-scheme: dark;
+    --surface: 16 28 22; --surface-muted: 11 20 16; --surface-raised: 22 37 30; --surface-overlay: 22 37 30;
+    --ink: 232 241 236; --ink-muted: 159 179 168; --ink-subtle: 120 140 130; --ink-inverse: 11 20 16;
+    --line: 36 53 44; --line-strong: 58 80 68;
+  }
+  ::selection { @apply bg-primary-300 text-primary-900; }
+  ::placeholder { color: rgb(var(--ink-subtle)); }
+  input, select, textarea { @apply bg-surface text-ink; }
+  .dark img { @apply ring-1 ring-line; }
+  @media (prefers-reduced-motion: no-preference) {
+    body, header, main div { transition: background-color 200ms, color 200ms; }
+  }
+  * { scrollbar-color: rgb(var(--line-strong)) transparent; }
+  body {
+    @apply bg-surface-muted font-sans text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply text-ink;
+  }
+}
+
+/* Print / Save as PDF: hide navigation and controls, expand all guidance sections. */
+@media print {
+  header,
+  .no-print {
+    display: none !important;
+  }
+  [data-accordion-panel] {
+    display: block !important;
+    height: auto !important;
+    visibility: visible !important;
+  }
+  body {
+    @apply bg-white;
+  }
+  .dark {
+    --surface: 255 255 255; --surface-muted: 255 255 255; --ink: 35 43 39; --ink-muted: 75 86 80; --line: 227 232 229;
+  }
+}
+
+/* Compact density is intentionally scoped to common interactive surfaces. */
+:root[data-density="compact"] .rounded-card { }
+:root[data-density="compact"] main { --density-gap: 0.75rem; }
+:root[data-density="compact"] main .p-6 { padding: 1rem; }
+:root[data-density="compact"] main .p-5 { padding: 0.875rem; }
+:root[data-density="compact"] main .gap-6 { gap: 1rem; }
+:root[data-density="compact"] main .gap-4 { gap: 0.75rem; }
+
+/* Multilingual typography: swap prevents invisible text while Google Fonts load. */
+:root { --font-ui: Inter, "Noto Sans Devanagari", "Noto Sans Bengali", system-ui, sans-serif; }
+html[lang="hi"] body { font-family: "Noto Sans Devanagari", Inter, system-ui, sans-serif; line-height: 1.65; }
+html[lang="bn"] body { font-family: "Noto Sans Bengali", Inter, system-ui, sans-serif; line-height: 1.7; }
+html[lang="hi"] button, html[lang="hi"] input, html[lang="hi"] select,
+html[lang="bn"] button, html[lang="bn"] input, html[lang="bn"] select { line-height: 1.5; }
+html[lang="hi"] *, html[lang="bn"] * { overflow-wrap: anywhere; }
+@media (max-width: 375px) {
+  header .max-w-6xl { min-width: 0; }
+  header nav { min-width: 0; }
+}

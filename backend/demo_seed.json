@@ -1,0 +1,96 @@
+{
+  "name": "Demo Farmer",
+  "email": "demo@cropcare.app",
+  "password": "Demo@1234",
+  "location": "Kolkata, West Bengal",
+  "preferred_crops": [
+    "Tomato",
+    "Potato"
+  ],
+  "scans": [
+    {
+      "crop": "Tomato",
+      "disease": "Early Blight",
+      "confidence": 0.93,
+      "days_ago": 29.000000011574073
+    },
+    {
+      "crop": "Potato",
+      "disease": "Late Blight",
+      "confidence": 0.88,
+      "days_ago": 27.000000011574073
+    },
+    {
+      "crop": "Corn",
+      "disease": "Common Rust",
+      "confidence": 0.91,
+      "days_ago": 25.000000011574073
+    },
+    {
+      "crop": "Tomato",
+      "disease": "Healthy",
+      "confidence": 0.96,
+      "days_ago": 23.000000011574073
+    },
+    {
+      "crop": "Potato",
+      "disease": "Healthy",
+      "confidence": 0.94,
+      "days_ago": 21.000000011574073
+    },
+    {
+      "crop": "Tomato",
+      "disease": "Late Blight",
+      "confidence": 0.58,
+      "days_ago": 19.000000011574073
+    },
+    {
+      "crop": "Corn",
+      "disease": "Healthy",
+      "confidence": 0.97,
+      "days_ago": 16.000000011574073
+    },
+    {
+      "crop": "Potato",
+      "disease": "Early Blight",
+      "confidence": 0.84,
+      "days_ago": 14.000000011574073
+    },
+    {
+      "crop": "Tomato",
+      "disease": "Early Blight",
+      "confidence": 0.79,
+      "days_ago": 11.000000011574073
+    },
+    {
+      "crop": "Corn",
+      "disease": "Common Rust",
+      "confidence": 0.66,
+      "days_ago": 9.000000011574073
+    },
+    {
+      "crop": "Tomato",
+      "disease": "Late Blight",
+      "confidence": 0.92,
+      "days_ago": 6.000000011574074
+    },
+    {
+      "crop": "Potato",
+      "disease": "Late Blight",
+      "confidence": 0.81,
+      "days_ago": 4.000000011574074
+    },
+    {
+      "crop": "Tomato",
+      "disease": "Healthy",
+      "confidence": 0.95,
+      "days_ago": 2.000000011574074
+    },
+    {
+      "crop": "Potato",
+      "disease": "Early Blight",
+      "confidence": 0.52,
+      "days_ago": 0.12000001157407407
+    }
+  ]
+}
