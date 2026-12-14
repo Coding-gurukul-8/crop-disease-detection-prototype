@@ -12,3 +12,6 @@ __pycache__/
 # Training outputs
 ml/logs/
 ml/evaluation/results/
+
+.DS_Store
+frontend/.env
