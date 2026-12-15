@@ -4,6 +4,8 @@ import { scaleIn } from '@/utils/motion'
 import { useCallback, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ChevronDownIcon } from '@/components/icons'
+import { Search } from 'lucide-react'
+import Kbd from '@/components/ui/Kbd'
 import Logo from '@/components/brand/Logo'
 import Avatar from '@/components/ui/Avatar'
 import ThemeToggle from '@/components/ui/ThemeToggle'
@@ -11,20 +13,26 @@ import Button from '@/components/ui/Button'
 import { useAuth } from '@/hooks/useAuth'
 import { useDismiss } from '@/hooks/useDismiss'
 import { useLogout } from '@/hooks/useLogout'
+import { useTranslation } from 'react-i18next'
+import LanguageSwitcher from '@/components/LanguageSwitcher'
 
 const NAV_ITEMS = [
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/scan', label: 'Scan' },
-  { to: '/history', label: 'History' },
-  { to: '/profile', label: 'Profile' },
+  { to: '/dashboard', key: 'dashboard' },
+  { to: '/insights', key: 'insights' },
+  { to: '/advisory', key: 'advisory' },
+  { to: '/scan', key: 'scan' },
+  { to: '/history', key: 'history' },
+  { to: '/profile', key: 'profile' },
 ] as const
 
 // Overflow ("More") menu: secondary pages, kept out of the main bar so it never gets crowded.
 const MORE_ITEMS = [
-  { to: '/about', label: 'About' },
-  { to: '/help', label: 'Help Center' },
-  { to: '/privacy', label: 'Privacy Policy' },
-  { to: '/terms', label: 'Terms of Service' },
+  { to: '/library', key: 'diseaseLibrary' },
+  { to: '/about', key: 'about' },
+  { to: '/help', key: 'help' },
+  { to: '/settings', key: 'settings' },
+  { to: '/privacy', key: 'privacy' },
+  { to: '/terms', key: 'terms' },
 ] as const
 
 // min-h-11 = 44px touch target.
@@ -36,6 +44,7 @@ const navLinkClass =
 /** The one navbar for every authenticated page. Rendered only by Layout. */
 export default function Navbar() {
   const { user } = useAuth()
+  const { t } = useTranslation()
   const handleLogout = useLogout()
   const [menuOpen, setMenuOpen] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -65,12 +74,12 @@ export default function Navbar() {
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass(false)}>
-                {item.label}
+                {t(`nav.${item.key}`)}
               </NavLink>
             ))}
             <div ref={moreRef} className="relative">
               <Button variant="ghost" ariaExpanded={moreOpen} ariaControls="more-menu" onClick={() => setMoreOpen((open) => !open)}>
-                More
+                {t('nav.more')}
                 <ChevronDownIcon className={`ml-1 h-4 w-4 transition-transform ${moreOpen ? 'rotate-180' : ''}`} />
               </Button>
               <AnimatePresence>
@@ -79,7 +88,7 @@ export default function Navbar() {
                     <div className="flex flex-col gap-1">
                       {MORE_ITEMS.map((item) => (
                         <Button key={item.to} variant="ghost" fullWidth to={item.to} className="!justify-start" onClick={closeMore}>
-                          {item.label}
+                          {t(`nav.${item.key}`)}
                         </Button>
                       ))}
                     </div>
@@ -91,16 +100,27 @@ export default function Navbar() {
         </div>
 
         <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            ariaLabel={t("nav.search") + " CropCare (Ctrl K)"}
+            className="gap-2"
+            onClick={() => window.dispatchEvent(new Event('cropcare:open-command-palette'))}
+          >
+            <Search size={18} />
+            <span className="hidden text-sm sm:inline">{t("nav.search")}</span>
+            <span className="hidden sm:inline"><Kbd>Ctrl K</Kbd></span>
+          </Button>
           <span data-tour="notifications" className="inline-flex">
             <NotificationBell />
           </span>
+          <LanguageSwitcher />
           <span data-tour="theme" className="inline-flex">
             <ThemeToggle />
           </span>
           <div ref={menuRef} className="relative">
             <Button
               variant="ghost"
-              ariaLabel="Account menu"
+              ariaLabel={t("nav.account")}
               ariaExpanded={menuOpen}
               ariaControls="account-menu"
               className="min-w-11 !rounded-full !px-1"
@@ -120,7 +140,10 @@ export default function Navbar() {
                 </div>
                 <div className="mt-2 flex flex-col gap-1">
                   <Button variant="ghost" fullWidth to="/profile" className="!justify-start" onClick={closeMenu}>
-                    Profile
+                    {t("nav.profile")}
+                  </Button>
+                  <Button variant="ghost" fullWidth to="/settings" className="!justify-start" onClick={closeMenu}>
+                    {t("nav.settings")}
                   </Button>
                   <Button
                     variant="ghost"
@@ -131,7 +154,7 @@ export default function Navbar() {
                       handleLogout()
                     }}
                   >
-                    Logout
+                    {t("nav.logout")}
                   </Button>
                 </div>
               </motion.div>
@@ -164,12 +187,12 @@ export default function Navbar() {
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass(true)} onClick={closeMobile}>
-                {item.label}
+                {t(`nav.${item.key}`)}
               </NavLink>
             ))}
             {MORE_ITEMS.map((item) => (
               <NavLink key={item.to} to={item.to} className={navLinkClass(true)} onClick={closeMobile}>
-                {item.label}
+                {t(`nav.${item.key}`)}
               </NavLink>
             ))}
           </div>

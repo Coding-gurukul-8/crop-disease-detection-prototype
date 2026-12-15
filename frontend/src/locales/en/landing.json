@@ -1,0 +1,135 @@
+{
+  "pageTitle": "CropCare — Spot crop disease early. Protect your harvest.",
+  "metaDescription": "CropCare helps farmers spot crop diseases early. Take a leaf photo, get a likely diagnosis with a confidence score, and learn about prevention and management.",
+  "skipContent": "Skip to content",
+  "homeLabel": "CropCare home",
+  "sectionNavigation": "Page sections",
+  "title": "Crop disease detection",
+  "getStarted": "Get started",
+  "howItWorks": "How it works",
+  "features": "Features",
+  "crops": "Crops",
+  "faq": "FAQ",
+  "login": "Log in",
+  "tryDemo": "Try the demo",
+  "hero": {
+    "eyebrow": "Crop disease detection",
+    "title": "Spot crop disease early. Protect your harvest.",
+    "description": "Take a photo of a leaf and CropCare suggests what the problem might be, how confident the prediction is, and what you can do next.",
+    "getStartedFree": "Get started free"
+  },
+  "trust": {
+    "ariaLabel": "Who CropCare is for",
+    "region": "Built for farmers in West Bengal and eastern India",
+    "free": "Free to try",
+    "phone": "Works in any phone browser",
+    "farms": "Made for small and mid-size farms"
+  },
+  "how": {
+    "title": "How it works",
+    "subtitle": "From leaf to answer in three simple steps.",
+    "step": "Step {{number}}",
+    "steps": {
+      "snap": {
+        "title": "Snap",
+        "body": "Take or upload a clear photo of one leaf, ideally in daylight."
+      },
+      "analyze": {
+        "title": "Analyze",
+        "body": "CropCare checks the leaf and shows a possible issue with a confidence score."
+      },
+      "act": {
+        "title": "Act",
+        "body": "Review prevention and management information, and keep the result in your history."
+      }
+    }
+  },
+  "features": {
+    "title": "Everything you need to look after your crop",
+    "comingSoon": "Coming soon",
+    "items": {
+      "diagnosis": {
+        "title": "Instant diagnosis",
+        "body": "Upload a leaf photo and get a likely disease and a confidence score."
+      },
+      "treatment": {
+        "title": "Treatment information",
+        "body": "Read prevention and management information for each result in clear language."
+      },
+      "history": {
+        "title": "Scan history",
+        "body": "Saved scans let you compare, filter and revisit previous results."
+      },
+      "fields": {
+        "title": "Field tracking",
+        "body": "Group scans by field and follow how each plot is doing over time."
+      },
+      "multilingual": {
+        "title": "Multilingual interface",
+        "body": "Use the CropCare interface in English, Hindi or Bengali."
+      },
+      "offline": {
+        "title": "Works offline",
+        "body": "Continue working with a weak connection and sync when you are back online."
+      }
+    }
+  },
+  "crops": {
+    "title": "Supported crops",
+    "subtitle": "A starter set today, with more on the way.",
+    "conditions_one": "{{count}} condition",
+    "conditions_other": "{{count}} conditions",
+    "loading": "Loading supported crops",
+    "empty": "No supported crops listed yet",
+    "refresh": "Refresh"
+  },
+  "stats": {
+    "heading": "CropCare in numbers",
+    "labels": {
+      "leaves": "Leaves scanned",
+      "farmers": "Farmers helped",
+      "time": "Average time to result",
+      "conditions": "Conditions covered"
+    },
+    "seconds": "sec",
+    "disclaimer": "Prototype sample data"
+  },
+  "faq": {
+    "title": "Frequently asked questions",
+    "helpCenter": "Visit the Help Center",
+    "items": {
+      "what-is": {
+        "question": "What is CropCare?",
+        "answer": "CropCare helps you spot crop diseases early. You photograph a leaf, and the app suggests what the problem might be along with prevention and management information."
+      },
+      "cost": {
+        "question": "Does it cost anything to try?",
+        "answer": "This prototype is free to try. Pricing, if any, has not been decided."
+      },
+      "crops": {
+        "question": "Which crops are supported?",
+        "answer": "The list of supported crops and diseases is on the About page. It is a small starter set and will grow over time."
+      },
+      "light": {
+        "question": "What kind of photo works best?",
+        "answer": "Use daylight, keep the leaf in focus, and fill most of the frame with a single leaf against a plain background."
+      },
+      "accurate": {
+        "question": "Is the diagnosis always right?",
+        "answer": "No. In this prototype predictions are simulated sample data and are not farming advice. Always confirm with an agricultural expert before acting."
+      },
+      "reset": {
+        "question": "I forgot my password. What now?",
+        "answer": "Use the Forgot password link on the log-in page. In this prototype no real email is sent."
+      }
+    }
+  },
+  "cta": {
+    "title": "Ready to protect your harvest?",
+    "description": "Create a free account and try your first scan.",
+    "getStarted": "Get started free"
+  },
+  "illustration": {
+    "caption": "Illustration, not a real scan"
+  }
+}

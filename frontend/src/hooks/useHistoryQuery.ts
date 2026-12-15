@@ -9,13 +9,10 @@ export interface HistoryQuery {
   disease: string
   sortBy: SortBy
   sortOrder: SortOrder
+  bookmarked: boolean
+  tags: string[]
 }
 
-/**
- * History's page, filters and sort live in the URL (?page&crop&disease&sort_by&sort_order), so
- * Back from /history/:id restores the same view. Defaults are omitted; invalid values are ignored.
- * Updates use `replace`, so Back leaves History instead of undoing filter clicks one by one.
- */
 export function useHistoryQuery() {
   const [params, setParams] = useSearchParams()
 
@@ -28,10 +25,11 @@ export function useHistoryQuery() {
       disease: params.get('disease') ?? '',
       sortBy: params.get('sort_by') === 'confidence' ? 'confidence' : 'created_at',
       sortOrder: params.get('sort_order') === 'asc' ? 'asc' : 'desc',
+      bookmarked: params.get('bookmarked') === 'true',
+      tags: [...new Set(params.getAll('tag').map((tag) => tag.trim().toLowerCase()).filter(Boolean))],
     }
   }, [params])
 
-  /** Any change other than the page itself goes back to page 1. */
   const update = useCallback(
     (changes: Partial<HistoryQuery>) => {
       const next = { ...query, page: 1, ...changes }
@@ -42,6 +40,8 @@ export function useHistoryQuery() {
       if (next.disease) search.set('disease', next.disease)
       if (next.sortBy !== 'created_at') search.set('sort_by', next.sortBy)
       if (next.sortOrder !== 'desc') search.set('sort_order', next.sortOrder)
+      if (next.bookmarked) search.set('bookmarked', 'true')
+      next.tags.forEach((tag) => search.append('tag', tag))
       setParams(search, { replace: true })
     },
     [query, setParams],

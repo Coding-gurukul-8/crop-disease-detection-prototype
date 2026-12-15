@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { EmptyScans } from '@/components/illustrations'
 import ScanTable from '@/components/ScanTable'
 import Button from '@/components/ui/Button'
@@ -19,12 +20,13 @@ const fetchRecentScans = () => fetchHistory({ page: 1, page_size: 5, sort_by: 'c
  * - The table itself is ScanTable, shared with History.
  */
 export default function RecentScansTable() {
+  const { t } = useTranslation('dashboard')
   const { state, reload } = useFetch(fetchRecentScans)
 
   if (state.status === 'loading') {
     return (
       <Card className="p-0">
-        <div role="status" aria-label="Loading recent scans">
+        <div role="status" aria-label={t('recent.loading')}>
           {Array.from({ length: 5 }, (_, i) => <SkeletonTableRow key={i} />)}
         </div>
       </Card>
@@ -45,11 +47,11 @@ export default function RecentScansTable() {
       <Card>
         <EmptyState
           illustration={<EmptyScans />}
-          title="No scans yet — start your first scan"
-          description="Upload a photo of a leaf and get a diagnosis in seconds."
+          title={t('recent.emptyTitle')}
+          description={t('recent.emptyDescription')}
           action={
             <Button to="/scan" size="lg">
-              Start your first scan
+              {t('recentScans.startFirstScan')}
             </Button>
           }
         />
@@ -59,7 +61,7 @@ export default function RecentScansTable() {
 
   return (
     <Card className="p-0">
-      <ScanTable scans={scans} dateHeader="Scanned" formatWhen={timeAgo} />
+      <ScanTable scans={scans} dateHeader={t('recent.scanned')} formatWhen={timeAgo} />
     </Card>
   )
 }

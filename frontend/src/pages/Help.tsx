@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { Droplets, Focus, Hand, Sun } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import ContactForm from '@/components/help/ContactForm'
@@ -21,8 +22,9 @@ type Filter = 'All' | FaqCategory
 
 /** Public page (PublicLayout): searchable FAQ, photo tips, contact form, tour replay. */
 export default function Help() {
-  useDocumentTitle('Help Center — CropCare')
-  useMetaDescription('Answers about scanning leaves, reading results and managing your CropCare account, plus a way to contact us.')
+  const { t } = useTranslation('help')
+  useDocumentTitle(`${t('title')} — CropCare`)
+  useMetaDescription(t('metaDescription'))
   const { isAuthenticated } = useAuth()
   const replayTour = useReplayTour()
   const [query, setQuery] = useState('')
@@ -39,8 +41,8 @@ export default function Help() {
     <div className="mx-auto max-w-3xl space-y-10">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Help Center</h1>
-          <p className="mt-1 text-ink-muted">Quick answers, photo tips and a way to reach us.</p>
+          <h1 className="text-2xl font-bold">{t("title")}</h1>
+          <p className="mt-1 text-ink-muted">{t("subtitle")}</p>
         </div>
         {isAuthenticated && (
           <Button variant="secondary" onClick={replayTour}>
@@ -51,11 +53,11 @@ export default function Help() {
 
       <section aria-labelledby="faq-heading" className="space-y-4">
         <h2 id="faq-heading" className="text-lg font-semibold">
-          Frequently asked questions
+          {t("faq.title")}
         </h2>
-        <Input label="Search help" type="search" name="q" value={query} onChange={setQuery} placeholder="e.g. photo, password, confidence" />
-        <div role="group" aria-label="FAQ categories" className="flex flex-wrap gap-2">
-          {(['All', ...FAQ_CATEGORIES] as Filter[]).map((name) => (
+        <Input label={t("faq.searchLabel")} type="search" name="q" value={query} onChange={setQuery} placeholder={t("faq.searchPlaceholder")} />
+        <div role="group" aria-label={t("faq.categories")} className="flex flex-wrap gap-2">
+          {([t('faq.all'), ...FAQ_CATEGORIES] as Filter[]).map((name) => (
             <Button
               key={name}
               variant="ghost"
@@ -69,14 +71,14 @@ export default function Help() {
           ))}
         </div>
         <p role="status" className="text-sm text-ink-muted">
-          {results.length === 1 ? '1 question' : `${results.length} questions`}
-          {query.trim() ? ` match “${query.trim()}”` : ''}
+          {t('faq.questionCount', { count: results.length })}
+          {query.trim() ? ` ${t("faq.match")} “${query.trim()}”` : ''}
         </p>
         {results.length === 0 ? (
           <Card>
             <EmptyState
-              title="No matching questions"
-              description="Try different words, or send us a message below."
+              title={t("faq.noMatches")}
+              description={t("faq.tryAgain")}
               action={
                 <Button variant="secondary" onClick={() => { setQuery(''); setCategory('All') }}>
                   Clear search
@@ -97,7 +99,7 @@ export default function Help() {
 
       <section aria-labelledby="tips-heading" className="space-y-4">
         <h2 id="tips-heading" className="text-lg font-semibold">
-          Photo tips
+          {t("photoTips")}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2">
           {PHOTO_TIPS.map((tip, i) => (
@@ -118,7 +120,7 @@ export default function Help() {
 
       <section aria-labelledby="contact-heading" className="space-y-4">
         <h2 id="contact-heading" className="text-lg font-semibold">
-          Contact us
+          {t("contact")}
         </h2>
         <ContactForm />
       </section>

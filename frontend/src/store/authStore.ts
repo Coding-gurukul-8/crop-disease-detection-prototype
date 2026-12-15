@@ -2,6 +2,8 @@ import { safeLocalStorage, safeSessionStorage } from '@/utils/safeStorage'
 import { create } from 'zustand'
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware'
 import type { UserProfile } from '@/types'
+import { clearOfflineScans } from '@/services/offlineScanQueue'
+import { clearUserOfflineApiCache } from '@/services/offlineApiCache'
 
 type Target = 'local' | 'session'
 
@@ -54,6 +56,13 @@ export const useAuthStore = create<AuthState>()(
         set({ user, token, isAuthenticated: true })
       },
       logout: () => {
+        const currentUserId = useAuthStore.getState().user?.id
+        if (currentUserId !== undefined && currentUserId !== null) {
+          clearUserOfflineApiCache(String(currentUserId))
+          void clearOfflineScans(String(currentUserId)).catch((error) => {
+            console.error('Could not clear offline scans on logout:', error)
+          })
+        }
         set({ user: null, token: null, isAuthenticated: false })
         // set() re-persists the logged-out state; remove the stored entry entirely.
         useAuthStore.persist.clearStorage()
@@ -72,3 +81,4 @@ export const useAuthStore = create<AuthState>()(
     },
   ),
 )
+

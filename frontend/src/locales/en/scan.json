@@ -1,0 +1,148 @@
+{
+  "title": "Crop scan",
+  "analyzing": {
+    "title": "Analyzing your photo…",
+    "messages": {
+      "texture": "Checking leaf texture…",
+      "compare": "Comparing with known diseases…",
+      "recommendations": "Preparing recommendations…"
+    }
+  },
+  "upload": "Upload crop image",
+  "editor": {
+    "title": "Image editor",
+    "instructions": "Drag to create a crop. Drag inside the box to move it, or drag a corner to resize it.",
+    "canvasLabel": "Image crop selection canvas",
+    "selectedArea": "Selected area: {{width}} × {{height}} pixels",
+    "rotateLeft": "Rotate left 90°",
+    "rotateRight": "Rotate right 90°",
+    "flip": "Flip horizontal",
+    "aspect": "Crop aspect ratio",
+    "free": "Free",
+    "brightness": "Brightness: {{value}}%",
+    "contrast": "Contrast: {{value}}%",
+    "undo": "Undo",
+    "reset": "Reset original",
+    "apply": "Apply edits"
+  },
+  "quality": {
+    "checking": "Checking image quality…",
+    "title": "Photo quality check",
+    "suggestions": "Suggestions available",
+    "good": "Looks good",
+    "noIssues": "No obvious quality issues detected. You can continue.",
+    "disclaimer": "This is an automatic estimate, not a guarantee. You can always continue."
+  },
+  "overlay": {
+    "dialog": "Crop analysis in progress",
+    "analyzing": "Analyzing your crop",
+    "subtitle": "CropCare image analysis",
+    "imageAlt": "Your uploaded crop",
+    "detecting": "Detecting visual patterns in your leaf image",
+    "timeline": "Analysis timeline",
+    "done": "Done",
+    "progress": "In progress",
+    "pending": "Pending",
+    "didYouKnow": "Did you know?",
+    "duration": "Analysis duration depends on the image and connection.",
+    "cancel": "Cancel analysis",
+    "uploading": "Uploading",
+    "preprocessing": "Pre-processing",
+    "running": "Running model",
+    "recommendations": "Preparing recommendations"
+  },
+  "newScan": {
+    "title": "New scan",
+    "subtitle": "Upload a photo of a crop leaf to check it for disease.",
+    "limitWarning": "You can select up to 5 images. {{count}} image(s) were not added.",
+    "steps": {
+      "choose": "Choose",
+      "review": "Review",
+      "analyze": "Analyze"
+    },
+    "upload": {
+      "drop": "Drag and drop photos here, or browse",
+      "formats": "JPEG, PNG or WEBP · Maximum 5 images",
+      "choose": "Choose photo(s)"
+    },
+    "camera": {
+      "title": "Camera capture",
+      "comingSoon": "Coming soon",
+      "disabled": "Camera is currently disabled."
+    },
+    "field": {
+      "title": "Link this scan to a field",
+      "description": "Optional. Track this scan as part of a field's history.",
+      "select": "Select field",
+      "none": "No field selected"
+    },
+    "cropHint": {
+      "title": "Optional crop hint",
+      "description": "This helps the demo narrow its suggestions. It does not confirm the crop.",
+      "none": "No hint"
+    },
+    "tipsTitle": "Tips for a good photo",
+    "tips": {
+      "singleLeaf": "Take a clear photo of a single leaf",
+      "naturalLight": "Use natural light",
+      "fillFrame": "Fill the frame with the leaf",
+      "avoidBlur": "Avoid blurry photos"
+    },
+    "batch": {
+      "queue": "Batch queue ({{count}}/5)",
+      "addMore": "Add more",
+      "sequential": "Batch images are analyzed sequentially. You can retry failed images.",
+      "processing": "Batch processing",
+      "processingDescription": "Images are processed one at a time. You can leave this page after processing finishes.",
+      "summary": "Batch summary",
+      "completed": "{{count}} completed",
+      "failed": "{{count}} failed",
+      "queued": "{{count}} queued",
+      "image": "Image",
+      "status": "Status",
+      "result": "Result",
+      "viewResult": "View result",
+      "notAvailable": "Not available",
+      "retryFailed": "Retry failed images",
+      "continueQueued": "Continue queued images",
+      "startNew": "Start new scan"
+    },
+    "status": {
+      "queued": "Queued",
+      "analyzing": "Analyzing…",
+      "done": "Completed",
+      "failed": "Failed"
+    },
+    "remove": "Remove",
+    "reviewPhoto": "Review photo",
+    "selectedPreview": "Selected leaf preview",
+    "chooseImage": "Choose at least one valid image to continue.",
+    "beforeAnalyzing": "Before analyzing",
+    "checklist": {
+      "review": "Review the selected image.",
+      "edit": "Rotate, crop, or adjust brightness if needed.",
+      "quality": "Quality suggestions never block submission.",
+      "jpeg": "Edited images are uploaded as JPEG."
+    },
+    "back": "Back",
+    "review": "Review ({{count}})",
+    "analyzeBatch": "Analyze batch",
+    "analyze": "Analyze",
+    "done": "Done",
+    "processing": "Processing images…"
+  },
+  "tips": {
+    "singleLeaf": "Take a clear photo of a single leaf",
+    "naturalLight": "Use natural light",
+    "fillFrame": "Fill the frame with the leaf",
+    "avoidBlur": "Avoid blurry photos"
+  },
+  "facts": {
+    "one": "Plant diseases can affect leaves, stems, roots, and fruit.",
+    "two": "Good lighting helps capture clearer leaf images.",
+    "three": "Early identification can help farmers respond sooner.",
+    "four": "Avoid including multiple overlapping leaves in one photo.",
+    "five": "Leaf spots, discoloration, and patterns can provide useful clues.",
+    "six": "AI predictions are helpful screening tools, not a substitute for expert diagnosis."
+  }
+}

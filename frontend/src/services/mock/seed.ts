@@ -206,6 +206,22 @@ export const DISEASES: Disease[] = [
   },
 ]
 
+for (const item of DISEASES) {
+  item.image_url = null
+  item.severity_typical = item.is_healthy
+    ? 'None'
+    : item.disease === 'Late Blight' || item.disease === 'Common Rust'
+      ? 'High'
+      : 'Moderate'
+  item.season = item.disease === 'Late Blight'
+    ? 'Cool, wet and humid periods'
+    : item.disease === 'Common Rust'
+      ? 'Cool to moderate temperatures'
+      : 'Warm growing season'
+  item.spreads_by = item.is_healthy
+    ? ['Not applicable']
+    : ['Infected plant material', 'Wind or water splash', 'Contaminated tools']
+}
 export function toDiseaseInfo(d: Disease): DiseaseInfo {
   return {
     description: d.description,

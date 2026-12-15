@@ -1,0 +1,32 @@
+{
+  "title": "Scan history",
+  "empty": {
+    "title": "No scans yet",
+    "description": "Upload a photo of a leaf to get your first diagnosis.",
+    "startScan": "Start your first scan",
+    "noBookmarks": "No bookmarked scans yet",
+    "bookmarkHint": "Bookmark a scan to find it here.",
+    "noMatches": "No scans match your current filters"
+  },
+  "filters": {
+    "crop": "Crop",
+    "disease": "Disease",
+    "all": "All",
+    "tags": "Tags",
+    "allTags": "All tags",
+    "bookmarkedOnly": "Bookmarked only"
+  },
+  "confirmDeleteSelected": "Permanently delete {{count}} selected scan(s)? This cannot be undone.",
+  "deleteFailed": "Could not delete the selected scans.",
+  "showAll": "Show all scans",
+  "selected": "{{count}} selected",
+  "selectExactlyTwo": "Select exactly 2 scans to compare.",
+  "selectTwo": "Select 2 scans to enable comparison.",
+  "compare": "Compare scans",
+  "deleting": "Deleting…",
+  "deleteSelected": "Delete selected ({{count}})",
+  "scanCount_one": "{{count}} scan",
+  "scanCount_other": "{{count}} scans",
+  "clearFilters": "Clear filters",
+  "filterLoadError": "Couldn't load the filter options."
+}

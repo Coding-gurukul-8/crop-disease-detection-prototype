@@ -1,0 +1,124 @@
+{
+  "title": "Dashboard",
+  "welcome": "Welcome back",
+  "totalScans": "Total scans",
+  "greeting": {
+    "morning": "Good morning",
+    "afternoon": "Good afternoon",
+    "evening": "Good evening"
+  },
+  "actions": {
+    "newScan": "New Scan",
+    "openCamera": "Open Camera",
+    "viewFields": "View Fields"
+  },
+  "quickScan": "Quick scan",
+  "cropCareLabel": "CropCare disease detection",
+  "heroTitle": "Spot crop disease early. Protect your harvest.",
+  "heroDescription": "Upload a clear crop leaf image to check for possible disease symptoms and get helpful guidance.",
+  "scanLeaf": "Scan a leaf",
+  "stats": {
+    "section": "Your stats",
+    "loading": "Loading stats",
+    "totalScans": "Total Scans",
+    "diseasesDetected": "Diseases Detected",
+    "healthyConfirmed": "Healthy Confirmed",
+    "previous": "vs previous 7 days",
+    "noChange": "No change vs previous 7 days",
+    "newActivity": "New activity vs previous 7 days",
+    "noPrevious": "No previous 7-day activity"
+  },
+  "overview": "Dashboard overview",
+  "recentScans": {
+    "title": "Recent scans",
+    "startFirstScan": "Start your first scan"
+  },
+  "viewAll": "View all",
+  "advisory": {
+    "title": "Weather & disease risk",
+    "locationNotSet": "Location not set",
+    "sampleData": "Sample data",
+    "addLocation": "Add your location to see the sample weather and crop-risk advisory.",
+    "setLocation": "Set your location",
+    "humidity": "Humidity",
+    "diseaseRisk": "Illustrative disease risk",
+    "disclaimer": "General sample guidance only. Actual disease risk depends on crop, field conditions, and local observations.",
+    "risk": "risk"
+  },
+  "alerts": {
+    "label": "Important alerts",
+    "lowTitle": "A scan needs another look",
+    "lowMessage": "{{crop}}: {{disease}}. Consider taking a clearer photo and scanning again.",
+    "highTitle": "High sample disease risk",
+    "profileTitle": "Complete your farm profile",
+    "profileMessage": "Add your location, contact number and preferred crops to improve your CropCare experience.",
+    "review": "Review",
+    "dismiss": "Dismiss {{title}} for 24 hours"
+  },
+  "analytics": {
+    "loadError": "Analytics couldn't load",
+    "retry": "Try again",
+    "emptyTitle": "No scan insights yet",
+    "emptyDescription": "Scan your first leaf to see insights.",
+    "trends": "Scan trends",
+    "diseases": "Diseases",
+    "crops": "Crops",
+    "confidence": "Confidence",
+    "scansOverTime": "Scans over time",
+    "distribution": "Disease distribution",
+    "breakdown": "Crop breakdown",
+    "predictionConfidence": "Prediction confidence",
+    "title": "Scan analytics",
+    "insight": "Insights from your {{count}} scans.",
+    "dateRange": "Analytics date range",
+    "keyInsights": "Key insights",
+    "commonDisease": "Most common disease",
+    "busiestDay": "Busiest day",
+    "averageConfidence": "Average confidence",
+    "unavailable": "Not available",
+    "noActivity": "No activity",
+    "days7": "7 days",
+    "days30": "30 days",
+    "days90": "90 days",
+    "range7d": "7 days",
+    "range30d": "30 days",
+    "range90d": "90 days",
+    "tryAgain": "Try again",
+    "chartsLabel": "Analytics charts"
+  },
+  "health": {
+    "title": "Farm health score",
+    "explanation": "How the health score is calculated",
+    "formula": "Score = 70% healthy-scan share + 30% average detection confidence, using the last 30 days.",
+    "outOf": "out of 100",
+    "excellent": "Excellent",
+    "good": "Good",
+    "attention": "Needs attention",
+    "critical": "Critical",
+    "loadError": "Health score could not be loaded.",
+    "loading": "Loading score…",
+    "basedOn": "Based on {{count}} scans in the last 30 days.",
+    "none": "No recent scans available yet.",
+    "note": "Based on your recent scans — not a field-wide measurement.",
+    "aria": "Health score {{score}} out of 100"
+  },
+  "recent": {
+    "loading": "Loading recent scans",
+    "emptyTitle": "No scans yet — start your first scan",
+    "emptyDescription": "Upload a photo of a leaf and get a diagnosis in seconds.",
+    "start": "Start your first scan",
+    "scanned": "Scanned"
+  },
+  "timeline": {
+    "title": "Activity timeline",
+    "subtitle": "Your latest farm activity",
+    "loading": "Loading activity…",
+    "empty": "Your activity will appear here as you use CropCare.",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "scanCompleted": "Scan completed"
+  },
+  "healthScore": {
+    "loadError": "Health score could not be loaded."
+  }
+}
