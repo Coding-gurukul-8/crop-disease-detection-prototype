@@ -55,7 +55,7 @@ export default function PredictionDetail({ prediction }: PredictionDetailProps) 
         </div>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-detail">
         <motion.div {...reveal(0)} className="lg:sticky lg:top-24">
           <Card className="space-y-3">
             <Suspense
@@ -65,7 +65,7 @@ export default function PredictionDetail({ prediction }: PredictionDetailProps) 
             >
               <HeatmapOverlay imageUrl={image_url} predictionId={prediction.id} />
             </Suspense>
-            <p className="text-center text-xs text-ink-muted">Scroll or pinch to zoom Â· Double-click to zoom</p>
+            <p className="text-center text-xs text-ink-muted">Scroll or pinch to zoom · Double-click to zoom</p>
           </Card>
         </motion.div>
 

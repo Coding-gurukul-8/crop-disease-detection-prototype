@@ -15,8 +15,8 @@ export default function QualityMeter({ quality }: { quality: ImageQuality | null
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-semibold text-ink">{t('quality.title')}</h3>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold ${
-          quality.warnings.length ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200' :
-          'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200'
+          quality.warnings.length ? 'bg-warning-50 text-warning-800 dark:bg-warning-800/40 dark:text-warning-300' :
+          'bg-primary-100 text-primary-800 dark:bg-primary-900/40 dark:text-primary-200'
         }`}>
           {quality.warnings.length ? t('quality.suggestions') : t('quality.good')}
         </span>

@@ -6,7 +6,7 @@ export default function ProductMock() {
   return (
     <figure className="mx-auto w-fit">
       <div className="relative">
-        <div className="relative mx-auto h-[26rem] w-52 overflow-hidden rounded-[2.5rem] border-4 border-ink bg-primary-50 shadow-lift dark:bg-primary-900 sm:h-[30rem] sm:w-60">
+        <div className="relative mx-auto h-phone w-52 overflow-hidden rounded-phone border-4 border-ink bg-primary-50 shadow-lift dark:bg-primary-900 sm:h-phone-lg sm:w-60">
           <div aria-hidden="true" className="absolute left-1/2 top-2 h-4 w-16 -translate-x-1/2 rounded-pill bg-ink" />
           <svg viewBox="0 0 200 240" className="absolute inset-0 h-full w-full p-6 pt-12" aria-hidden="true">
             <path d="M100 18C46 40 24 110 56 180c14 30 30 42 44 48 14-6 30-18 44-48 32-70 10-140-44-162Z" className="fill-primary-500" />
@@ -22,7 +22,7 @@ export default function ProductMock() {
         </div>
         <div className="absolute -right-4 bottom-20 flex items-center gap-2 rounded-pill border border-line bg-surface px-3 py-2 shadow-lift motion-safe:animate-float sm:-right-10">
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-warning-500" />
-          <span className="text-sm font-semibold text-ink">Early Blight</span>
+          <span className="text-sm font-semibold text-ink">Late Blight</span>
           <span className="text-sm text-ink-muted">93%</span>
         </div>
       </div>

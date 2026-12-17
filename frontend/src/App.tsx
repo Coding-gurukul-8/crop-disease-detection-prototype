@@ -1,4 +1,4 @@
-import { lazy, useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import type { ReactNode } from 'react'
 import { useAuthStore } from '@/store/authStore'
 import { useLanguageStore } from '@/store/languageStore'
@@ -20,6 +20,12 @@ import ToastHost from '@/components/ui/ToastHost'
 import { PageSuspense } from '@/components/ui/RouteSkeleton'
 import type { SkeletonVariant } from '@/components/ui/RouteSkeleton'
 import { pageImports } from '@/routes/pageLoaders'
+
+// Demo chrome (panel, presenter mode, checklist). The literal comparison is replaced at build time,
+// so with VITE_USE_MOCK=false this becomes `null` and the whole demo chunk is dropped from the bundle.
+const DemoRoot = import.meta.env.VITE_USE_MOCK === 'true'
+  ? lazy(() => import('@/components/demo/DemoRoot'))
+  : null
 
 const About = lazy(pageImports.About)
 const Advisory = lazy(pageImports.Advisory)
@@ -90,6 +96,7 @@ export default function App() {
           <LanguagePreferenceSync />
           <ScrollToTop />
           <ToastHost />
+          {DemoRoot && <Suspense fallback={null}><DemoRoot /></Suspense>}
 
           <div className="flex min-h-screen flex-col">
             <DemoBanner />

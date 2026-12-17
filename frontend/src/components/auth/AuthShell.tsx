@@ -33,7 +33,7 @@ export default function AuthShell({
 
   return (
     <main className="flex flex-1 bg-surface">
-      <aside className="relative hidden w-[45%] max-w-2xl shrink-0 flex-col justify-between overflow-hidden bg-hero-gradient p-12 text-white lg:flex">
+      <aside className="relative hidden w-aside max-w-2xl shrink-0 flex-col justify-between overflow-hidden bg-hero-gradient p-12 text-white lg:flex">
         <LeafPattern className="text-primary-50 opacity-10" />
 
         <span className="relative inline-flex items-center gap-2">

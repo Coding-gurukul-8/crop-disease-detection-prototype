@@ -4,9 +4,10 @@ import { createMockAdvisory } from '@/services/mock/advisory'
 import { createAssistantReply } from '@/services/mock/assistant'
 // In-browser stand-in for the FastAPI backend. Behaves like the real thing: latency, auth,
 // validation, pagination and the standard {detail, error_code} error shape.
-// Only services/api.ts may import this file ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â pages and components must never.
+// Only services/api.ts may import this file — pages and components must never.
 import { safeLocalStorage } from '@/utils/safeStorage'
 import { ApiError } from '@/services/api'
+import { MOCK_FAIL_NEXT_KEY, MOCK_FORCE_UNCERTAIN_KEY, MOCK_LATENCY_KEY, MOCK_OFFLINE_KEY } from '@/services/mock/demoKeys'
 import { resizeToDataUrl } from '@/services/mock/imageUtils'
 import {
   ensureSeeded,
@@ -41,8 +42,8 @@ import type {
 
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_UPLOAD_BYTES = (Number(import.meta.env.VITE_MAX_UPLOAD_SIZE_MB) || 10) * 1024 * 1024
-const FAIL_NEXT_KEY = 'cropcare-mock-fail-next'
-const OFFLINE_KEY = 'cropcare-mock-offline'
+const FAIL_NEXT_KEY = MOCK_FAIL_NEXT_KEY
+const OFFLINE_KEY = MOCK_OFFLINE_KEY
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 // ---------- helpers ----------
@@ -68,6 +69,11 @@ const sleepWithSignal = (ms: number, signal?: AbortSignal) =>
 
     signal?.addEventListener('abort', onAbort, { once: true })
   })
+/** Demo network simulation: "Slow 3G" multiplies every fake latency (see Demo panel). */
+function latencyFactor(): number {
+  const n = Number(safeLocalStorage.getItem(MOCK_LATENCY_KEY))
+  return Number.isFinite(n) && n >= 1 && n <= 20 ? n : 1
+}
 const randBetween = (min: number, max: number) => min + Math.random() * (max - min)
 const round4 = (n: number) => Math.round(n * 10_000) / 10_000
 
@@ -185,7 +191,7 @@ function register(body: unknown): Token {
     id: nextId(users),
     name,
     email,
-    password, // MOCK ONLY ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â the real backend hashes passwords.
+    password, // MOCK ONLY — the real backend hashes passwords.
     phone: optionalString(b.phone),
     location: optionalString(b.location),
     profile_photo_url: null,
@@ -271,7 +277,7 @@ function checkImage(file: File): void {
     throw new ApiError(400, 'Please upload a JPEG, PNG, or WEBP image', 'INVALID_FILE_TYPE')
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    throw new ApiError(413, `File is too large ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
+    throw new ApiError(413, `File is too large — maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
   }
 }
 
@@ -390,7 +396,7 @@ function analytics(user: StoredUser, params: URLSearchParams): UserAnalytics {
     const max = (index + 1) / 10
 
     return {
-      bucket: `${index * 10}Ã¢â‚¬â€œ${(index + 1) * 10}%`,
+      bucket: `${index * 10}–${(index + 1) * 10}%`,
       min,
       max,
       count: currentScans.filter((scan) =>
@@ -618,17 +624,47 @@ async function hashImage(file: File): Promise<number> {
   return hash >>> 0
 }
 
-function fakeInference(imageHash: number, cropHint?: string): { disease: Disease; confidence: number } {
+// Demo hooks (mock only): the FILE NAME steers the fake result so a live demo is predictable.
+//   uncertain  -> low confidence (0.41-0.62, is_confident=false)
+//   healthy    -> the healthy class
+//   orange / tomato / soybean / peach / squash -> that crop
+//   greening, curl, bacterial, late, powdery, septoria -> that disease
+// With none of these the result is picked from the image hash (confidence 0.78-0.98).
+const DISEASE_KEYWORDS: Record<string, RegExp> = {
+  'Citrus Greening': /greening|hlb|huanglongbing/,
+  'Yellow Leaf Curl Virus': /curl|virus|ylcv/,
+  'Bacterial Spot': /bacterial/,
+  'Late Blight': /late|blight/,
+  'Powdery Mildew': /powdery|mildew/,
+  'Septoria Leaf Spot': /septoria/,
+}
+
+export function fakeInference(
+  imageHash: number,
+  fileName = '',
+  cropHint?: string,
+  forceUncertain = false,
+): { disease: Disease; confidence: number } {
+  const name = fileName.replace(/\.[^.]+$/, '').toLowerCase()
   const cropNames = Array.from(new Set(DISEASES.map((d) => d.crop)))
-  const selectedCrop = cropHint?.trim().toLowerCase() || cropNames[imageHash % cropNames.length]?.toLowerCase()
+  const cropFromName = cropNames.find((crop) => name.includes(crop.toLowerCase()))
+  const selectedCrop = cropFromName?.toLowerCase() ?? (cropHint?.trim().toLowerCase() || undefined)
 
-  const matching = DISEASES.filter((d) =>
-    !selectedCrop || d.crop.toLowerCase() === selectedCrop,
-  )
-  const candidates = matching.length > 0 ? matching : DISEASES
-  const disease = candidates[imageHash % candidates.length]
-  const confidence = 0.78 + ((imageHash >>> 8) % 2000) / 10000
+  let candidates = DISEASES.filter((d) => !selectedCrop || d.crop.toLowerCase() === selectedCrop)
+  if (candidates.length === 0) candidates = DISEASES
 
+  if (name.includes('healthy')) {
+    const healthy = candidates.filter((d) => d.is_healthy)
+    candidates = healthy.length > 0 ? healthy : DISEASES.filter((d) => d.is_healthy)
+  } else {
+    const byDisease = candidates.filter((d) => DISEASE_KEYWORDS[d.disease]?.test(name))
+    if (byDisease.length > 0) candidates = byDisease
+  }
+
+  const disease = candidates[imageHash % candidates.length] ?? DISEASES[0]!
+  const confidence = forceUncertain || name.includes('uncertain')
+    ? 0.41 + ((imageHash >>> 8) % 2100) / 10000
+    : 0.78 + ((imageHash >>> 8) % 2000) / 10000
   return { disease, confidence: round4(confidence) }
 }
 
@@ -638,7 +674,7 @@ async function predict(user: StoredUser, body: unknown, signal?: AbortSignal): P
     throw new ApiError(415, 'Unsupported file type. Please upload a JPEG, PNG, or WEBP image', 'UNSUPPORTED_MEDIA_TYPE')
   }
   if (file.size > MAX_UPLOAD_BYTES) {
-    throw new ApiError(413, `File is too large ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
+    throw new ApiError(413, `File is too large — maximum size is ${MAX_UPLOAD_BYTES / 1024 / 1024} MB`, 'FILE_TOO_LARGE')
   }
   const imageUrl = await safeResize(file, 480)
 
@@ -655,7 +691,10 @@ async function predict(user: StoredUser, body: unknown, signal?: AbortSignal): P
     throw validation('Selected field does not exist')
   }
   const imageHash = await hashImage(file)
-  const { disease, confidence } = fakeInference(imageHash, typeof cropHint === 'string' ? cropHint : undefined)
+  // Demo toggle: the next scan comes back low-confidence once, whatever the picture.
+  const forceUncertain = safeLocalStorage.getItem(MOCK_FORCE_UNCERTAIN_KEY) === 'true'
+  if (forceUncertain) safeLocalStorage.removeItem(MOCK_FORCE_UNCERTAIN_KEY)
+  const { disease, confidence } = fakeInference(imageHash, file.name, typeof cropHint === 'string' ? cropHint : undefined, forceUncertain)
   const all = loadPredictions()
   const record: StoredPrediction = {
     id: nextId(all),
@@ -742,7 +781,7 @@ export async function mockRequest(
       'running-model',
       'preparing-recommendations',
     ] as const
-    const totalDelay = randBetween(1800, 2800)
+    const totalDelay = randBetween(1800, 2800) * latencyFactor()
 
     for (const stage of stages) {
       if (options?.signal?.aborted) {
@@ -752,9 +791,9 @@ export async function mockRequest(
       await sleepWithSignal(totalDelay / stages.length, options?.signal)
     }
   } else if (route === 'POST /assistant/chat') {
-    await sleepWithSignal(randBetween(600, 1400), options?.signal)
+    await sleepWithSignal(randBetween(600, 1400) * latencyFactor(), options?.signal)
   } else {
-    await sleepWithSignal(randBetween(350, 800), options?.signal)
+    await sleepWithSignal(randBetween(350, 800) * latencyFactor(), options?.signal)
   }
 
   if (options?.signal?.aborted) {

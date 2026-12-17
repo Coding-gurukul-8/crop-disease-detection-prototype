@@ -58,3 +58,17 @@ with no measurable benefit.
 1. framer-motion is the largest initial dependency (~52 KB gzip); consider `LazyMotion` + `domAnimation` features.
 2. Pre-load only the Inter weights actually used; Devanagari/Bengali fonts should load only for hi/bn.
 3. Ensure LCP element on Landing (hero art) is inline SVG/CSS so it is not blocked by chunk loading.
+
+## P55 re-measurement (production build, gzip)
+
+Initial JS referenced by `dist/index.html`: 16 files, 471.7 KB raw / **157.8 KB gzip** (budget 200 KB). Initial CSS: 58.9 KB raw / 11.1 KB gzip. PWA precache: 159 entries, 1,520 KiB. `vite preview` serves `/`, `/dashboard`, `/scan/result/1` and unknown paths with 200 `text/html` (SPA fallback).
+
+### Lighthouse (mobile) — NOT RECORDED
+| Page | Performance | Accessibility | Best practices | SEO |
+|---|---|---|---|---|
+| Landing | not run | not run | not run | not run |
+| Dashboard | not run | not run | not run | not run |
+| Result | not run | not run | not run | not run |
+
+To record: `npm run build && npm run preview`, open Chrome DevTools > Lighthouse > Mobile. For Dashboard and Result, log in with the demo account first (Lighthouse "Navigation" keeps storage if you untick "Clear storage"), then paste the scores above.
+

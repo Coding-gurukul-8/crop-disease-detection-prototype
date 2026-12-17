@@ -107,7 +107,7 @@ export async function downloadShareCard(prediction: Prediction): Promise<void> {
   ctx.font = 'bold 35px Arial'
   const disease = prediction.disease
   ctx.fillText(
-    disease.length > 25 ? `${disease.slice(0, 24)}â€¦` : disease,
+    disease.length > 25 ? `${disease.slice(0, 24)}…` : disease,
     textX,
     260,
     520,

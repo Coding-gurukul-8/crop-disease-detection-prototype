@@ -1,0 +1,2 @@
+/* Presenter mode: hide the demo banner and corner handle. Loaded only with the demo chunk. */
+html[data-presenter="true"] [data-demo-chrome] { display: none !important; }

@@ -15,7 +15,7 @@ interface RouteSkeletonProps {
 function SkeletonBlock({ className = '' }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-xl bg-gray-200/80 dark:bg-gray-700/60 ${className}`}
+      className={`animate-pulse rounded-xl bg-surface-muted/80 ${className}`}
     />
   )
 }
@@ -29,7 +29,7 @@ export default function RouteSkeleton({
         role="status"
         aria-label="Loading page"
         aria-busy="true"
-        className="min-h-[60vh] w-full"
+        className="min-h-route w-full"
       >
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 md:grid-cols-2 md:items-center">
           <div className="space-y-5">
@@ -57,7 +57,7 @@ export default function RouteSkeleton({
       >
         <SkeletonBlock className="h-8 w-56" />
         <SkeletonBlock className="h-4 w-80 max-w-full" />
-        <div className="space-y-4 rounded-2xl border border-gray-200 p-6 dark:border-gray-700">
+        <div className="space-y-4 rounded-2xl border border-line p-6">
           <SkeletonBlock className="h-5 w-40" />
           <SkeletonBlock className="h-12 w-full" />
           <SkeletonBlock className="h-12 w-full" />
@@ -141,7 +141,7 @@ export function PageSuspense({
   const Fallback = <RouteSkeleton variant={variant} />
 
   return (
-    <div className="min-h-[50vh] w-full">
+    <div className="min-h-half w-full">
       {/*
         Suspense is scoped to each route so the existing Layout and
         Framer Motion page-transition components remain mounted.

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Info } from 'lucide-react'
 import Card from '@/components/ui/Card'
 import { fetchAnalytics } from '@/services/api'
+import Button from '@/components/ui/Button'
 
 type ScoreData = {
   score: number
@@ -25,7 +26,7 @@ function scoreLabel(score: number) {
   if (score >= 85) return { label: 'excellent', tone: 'text-primary-600 dark:text-primary-400' }
   if (score >= 70) return { label: 'good', tone: 'text-primary-500' }
   if (score >= 45) return { label: 'attention', tone: 'text-warning-500' }
-  return { label: 'critical', tone: 'text-danger-500' }
+  return { label: 'critical', tone: 'text-danger-700 dark:text-danger-500' }
 }
 
 export default function HealthScoreGauge() {
@@ -69,10 +70,10 @@ export default function HealthScoreGauge() {
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-semibold text-ink">{t('health.title')}</h3>
         <div className="group relative">
-          <button type="button" aria-label={t('health.explanation')} className="rounded-full p-1 text-ink-muted hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500">
+          <Button variant="bare" type="button" ariaLabel={t('health.explanation')} className="rounded-full p-1 text-ink-muted hover:bg-surface-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-500">
             <Info size={17} />
-          </button>
-          <div role="tooltip" className="pointer-events-none absolute right-0 top-full z-20 mt-2 w-64 rounded-lg border border-line bg-surface p-3 text-xs text-ink shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+          </Button>
+          <div role="tooltip" className="pointer-events-none absolute right-0 top-full z-raised mt-2 w-64 rounded-lg border border-line bg-surface p-3 text-xs text-ink shadow-lg opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
             {t('health.formula')}
           </div>
         </div>
@@ -82,7 +83,7 @@ export default function HealthScoreGauge() {
         <p className="py-8 text-sm text-ink-muted">{t('healthScore.loadError')}</p>
       ) : (
         <>
-          <div className="relative mx-auto w-full max-w-[230px]">
+          <div className="relative mx-auto w-full max-w-gauge">
             <svg viewBox="0 0 180 110" role="img" aria-label={t('health.aria', { score })}>
               <path d="M 18 90 A 72 72 0 0 1 162 90" fill="none" stroke="currentColor" className="text-surface-muted" strokeWidth="13" strokeLinecap="round" />
               <path

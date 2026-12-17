@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Button from '@/components/ui/Button'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -55,10 +56,10 @@ export default function InstallPrompt() {
   return (
     <section className="flex flex-col gap-3 rounded-2xl border border-primary-200 bg-primary-50 p-4 dark:border-primary-800 dark:bg-primary-950/30 sm:flex-row sm:items-center sm:justify-between">
       <div>
-        <h2 className="font-semibold text-slate-900 dark:text-white">
+        <h2 className="font-semibold text-ink dark:text-white">
           Install CropCare
         </h2>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
+        <p className="mt-1 text-sm text-ink-muted">
           Add CropCare to your device for a convenient app-like experience.
         </p>
         {isIOS && !installEvent && (
@@ -70,21 +71,21 @@ export default function InstallPrompt() {
 
       <div className="flex shrink-0 gap-2">
         {installEvent && (
-          <button
+          <Button variant="bare"
             type="button"
             onClick={() => void install()}
             className="rounded-lg bg-primary-800 px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
           >
             Install
-          </button>
+          </Button>
         )}
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => setDismissed(true)}
           className="rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-ink-muted hover:bg-surface"
         >
           Dismiss
-        </button>
+        </Button>
       </div>
     </section>
   )

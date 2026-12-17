@@ -17,7 +17,9 @@ export default function Tooltip({ content, children, focusable = false }: Toolti
 
   const show = () => {
     window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setOpen(true), 300)
+    // Presenter mode (demo) removes the hover delay so tips appear instantly on a projector.
+    const delay = document.documentElement.dataset.presenter === 'true' ? 0 : 300
+    timer.current = window.setTimeout(() => setOpen(true), delay)
   }
   const hide = () => {
     window.clearTimeout(timer.current)
@@ -59,7 +61,7 @@ export default function Tooltip({ content, children, focusable = false }: Toolti
       className="relative inline-flex rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 [&>:disabled]:pointer-events-none"
     >
       {children}
-      <span ref={tip} id={id} role="tooltip" className={cn('absolute left-0 z-40 my-1 w-max max-w-60 rounded-lg bg-ink px-3 py-1.5 text-xs text-ink-inverse shadow-soft', !open && 'invisible')}>
+      <span ref={tip} id={id} role="tooltip" className={cn('absolute left-0 z-dropdown my-1 w-max max-w-60 rounded-lg bg-ink px-3 py-1.5 text-xs text-ink-inverse shadow-soft', !open && 'invisible')}>
         {content}
       </span>
     </span>

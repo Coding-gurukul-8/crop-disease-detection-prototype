@@ -25,8 +25,8 @@ export default function RadialGauge({ confidence, animate = true }: RadialGaugeP
   const progress = visible ? value * circumference : 0
 
   return (
-    <div className="flex flex-col items-center gap-1" aria-label={`Confidence ${formatPercent(value)}`}>
-      <svg viewBox="0 0 108 108" className="h-32 w-32" role="img">
+    <div className="flex flex-col items-center gap-1">
+      <svg viewBox="0 0 108 108" className="h-32 w-32" role="img" aria-label={`Confidence ${formatPercent(value)}`}>
         <circle cx="54" cy="54" r={radius} fill="none" stroke="currentColor" className="text-surface-muted" strokeWidth="9" />
         <circle
           cx="54"

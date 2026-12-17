@@ -21,6 +21,10 @@ import Select from '@/components/ui/Select'
 
 import ErrorBanner from '@/components/ui/ErrorBanner'
 const ImageEditor = lazy(() => import('@/components/scan/ImageEditor'))
+// Demo-only gallery. The literal comparison lets the bundler drop this import when mock mode is off.
+const SampleGallery = import.meta.env.VITE_USE_MOCK === 'true'
+  ? lazy(() => import('@/components/demo/SampleGallery'))
+  : null
 import QualityMeter from '@/components/scan/QualityMeter'
 import ScanOverlay, { type ScanStage } from '@/components/scan/ScanOverlay'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -53,7 +57,7 @@ export default function NewScan() {
   const user = useAuthStore((state) => state.user)
   const [offlineSaved, setOfflineSaved] = useState('')
   const offlineSaving = useRef(false)
-  useDocumentTitle(`${t('newScan.title')} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â CropCare`)
+  useDocumentTitle(`${t('newScan.title')} — CropCare`)
 
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
@@ -241,6 +245,27 @@ export default function NewScan() {
     })
   }
 
+  // Demo: "Try a sample" replaces the queue with one sample file and, when online, starts the scan.
+  const [autoRun, setAutoRun] = useState(false)
+  const trySample = (file: File) => {
+    if (running.current) return
+    items.forEach((item) => revoke(item.previewUrl))
+    const item = makeItem(file)
+    setItems([item])
+    setActiveId(item.id)
+    setBatchMode(false)
+    setError(null)
+    setOfflineSaved('')
+    setStep(2)
+    setAutoRun(navigator.onLine)
+  }
+
+  useEffect(() => {
+    if (!autoRun || !active || running.current) return
+    setAutoRun(false)
+    void analyzeSingle()
+  }, [autoRun, active])
+
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
     if (event.target.files) {
       addFiles(event.target.files)
@@ -393,7 +418,7 @@ export default function NewScan() {
       setStep(1)
 
       setOfflineSaved(
-        `Saved ${selected.length} scan(s) â€” will analyze when you're back online.`,
+        `Saved ${selected.length} scan(s) — will analyze when you're back online.`,
       )
       setError(null)
     } catch (caught) {
@@ -625,7 +650,7 @@ export default function NewScan() {
                 step === number
                   ? 'border-primary-500 bg-primary-50 text-primary-800 dark:bg-primary-900/20 dark:text-primary-200'
                   : step > number
-                    ? 'border-green-300 bg-green-50 text-green-800 dark:bg-green-900/20 dark:text-green-200'
+                    ? 'border-primary-300 bg-primary-50 text-primary-800 dark:bg-primary-900/20 dark:text-primary-200'
                     : 'border-line bg-surface text-ink-muted'
               }`}
             >
@@ -704,6 +729,12 @@ export default function NewScan() {
               className="hidden"
             />
 
+            {SampleGallery && (
+              <Suspense fallback={null}>
+                <SampleGallery onPick={trySample} disabled={isAnalyzing} />
+              </Suspense>
+            )}
+
             <div className="flex flex-wrap items-center gap-3">
               <span className="text-sm text-ink-muted">
                 {t("newScan.camera.title")}
@@ -734,7 +765,7 @@ export default function NewScan() {
                   clearable
                   options={fields.map((field) => ({
                     value: String(field.id),
-                    label: `${field.name} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· ${field.crop}`,
+                    label: `${field.name} · ${field.crop}`,
                   }))}
                 />
               </div>
@@ -822,7 +853,7 @@ export default function NewScan() {
                           : 'border-line'
                       }`}
                     >
-                      <button
+                      <Button variant="bare"
                         type="button"
                         onClick={() => setActiveId(item.id)}
                         className="flex min-w-0 flex-1 items-center gap-3 text-left"
@@ -850,7 +881,7 @@ export default function NewScan() {
                             {t(`newScan.status.${item.status}`)}
                           </span>
                         </span>
-                      </button>
+                      </Button>
 
                       <Button
                         size="sm"
@@ -884,11 +915,11 @@ export default function NewScan() {
                 />
 
                 <p className="mt-3 break-all text-sm text-ink-muted">
-                  {active.file.name} ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· {formatFileSize(active.file.size)}
+                  {active.file.name} · {formatFileSize(active.file.size)}
                 </p>
 
                 <div className="mt-4">
-                  <Suspense fallback={<div className="mt-4 h-16 animate-pulse rounded-lg bg-gray-100" />}>
+                  <Suspense fallback={<div className="mt-4 h-16 animate-pulse rounded-lg bg-surface-muted" />}>
                   <ImageEditor
                     key={active.id}
                     file={active.file}
@@ -919,10 +950,10 @@ export default function NewScan() {
             </h2>
 
             <ul className="mt-3 space-y-2 text-sm text-ink-muted">
-              <li>ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ {t("newScan.checklist.review")}</li>
-              <li>ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ {t("newScan.checklist.edit")}</li>
-              <li>ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ {t("newScan.checklist.quality")}</li>
-              <li>ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ {t("newScan.checklist.jpeg")}</li>
+              <li>• {t("newScan.checklist.review")}</li>
+              <li>• {t("newScan.checklist.edit")}</li>
+              <li>• {t("newScan.checklist.quality")}</li>
+              <li>• {t("newScan.checklist.jpeg")}</li>
             </ul>
 
             {batchMode && (
@@ -969,7 +1000,7 @@ export default function NewScan() {
                     </p>
 
                     {item.error && (
-                      <p className="mt-1 text-xs text-red-600">
+                      <p className="mt-1 text-xs text-danger-600">
                         {item.error}
                       </p>
                     )}
@@ -977,10 +1008,10 @@ export default function NewScan() {
 
                   <span className="text-xs font-semibold text-ink-muted">
                     {item.status === 'done'
-                      ? 'ÃƒÆ’Ã‚Â¢Ãƒâ€¦Ã¢â‚¬Å“ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œ'
+                      ? '✓'
                       : item.status === 'failed'
                         ? '!'
-                        : 'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€šÃ‚Â¢'}
+                        : '•'}
                   </span>
                 </div>
               ))}
@@ -995,14 +1026,14 @@ export default function NewScan() {
 
               <p className="mt-1 text-sm text-ink-muted">
                 {t("newScan.batch.completed", { count: items.filter((item) => item.status === 'done').length })}
-                {' ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· '}
+                {' · '}
                 {t('newScan.batch.failed', { count: items.filter((item) => item.status === 'failed').length })}
-                {' ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â· '}
+                {' · '}
                 {t('newScan.batch.queued', { count: items.filter((item) => item.status === 'queued').length })}
               </p>
 
               <div className="mt-4 overflow-x-auto">
-                <table className="w-full min-w-[440px] text-left text-sm">
+                <table className="w-full min-w-table-sm text-left text-sm">
                   <thead>
                     <tr className="border-b border-line text-ink-muted">
                       <th className="py-2 pr-3">{t("newScan.batch.image")}</th>
@@ -1036,7 +1067,7 @@ export default function NewScan() {
                           ) : item.status === 'failed' ? (
                             t('newScan.batch.notAvailable')
                           ) : (
-                            'ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â'
+                            '—'
                           )}
                         </td>
                       </tr>
@@ -1082,7 +1113,7 @@ export default function NewScan() {
         className="hidden"
       />
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 p-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
+      <div className="fixed inset-x-0 bottom-0 z-bar border-t border-line bg-surface/95 p-3 backdrop-blur lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:p-0 lg:backdrop-blur-none">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <Button
             variant="secondary"

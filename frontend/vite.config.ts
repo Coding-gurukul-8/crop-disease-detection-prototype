@@ -1,12 +1,31 @@
 import react from '@vitejs/plugin-react'
+import { rmSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { visualizer } from 'rollup-plugin-visualizer'
 
-export default defineConfig(({ mode }) => ({
+/** public/samples/ holds demo-only images. Vite copies all of public/, so drop them from builds with mock mode off. */
+function stripDemoSamples(): Plugin {
+  return {
+    name: 'cropcare-strip-demo-samples',
+    apply: 'build',
+    enforce: 'post',
+    closeBundle: {
+      order: 'pre',
+      handler() {
+        rmSync(fileURLToPath(new URL('./dist/samples', import.meta.url)), { recursive: true, force: true })
+      },
+    },
+  }
+}
+
+export default defineConfig(({ mode }) => {
+  const useMock = loadEnv(mode, process.cwd(), 'VITE_').VITE_USE_MOCK === 'true'
+  return {
   plugins: [
     react(),
+    ...(useMock ? [] : [stripDemoSamples()]),
     VitePWA({
       registerType: 'prompt',
       includeAssets: [
@@ -15,6 +34,8 @@ export default defineConfig(({ mode }) => ({
         'pwa-192.png',
         'pwa-512.png',
         'pwa-maskable-512.png',
+        // Demo sample images (mock builds only) so "Try a sample" also works with no network.
+        ...(useMock ? ['samples/*.jpg'] : []),
       ],
       manifest: {
         name: 'CropCare',
@@ -114,6 +135,5 @@ export default defineConfig(({ mode }) => ({
       },
     },
   },
-}))
-
-
+}
+})

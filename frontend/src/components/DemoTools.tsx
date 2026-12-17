@@ -46,7 +46,7 @@ export default function DemoTools() {
       <div className="space-y-1 pb-3">
         <Toggle storageKey={FAIL_NEXT_KEY} label="Simulate server error on next scan" />
         <Toggle storageKey={OFFLINE_KEY} label="Simulate offline (all requests fail)" />
-        <p>Tip: name your file uncertain.jpg to see the low-confidence result.</p>
+        <p>Tip: the file name steers the demo result. Try uncertain.jpg (low confidence), soybean_healthy.jpg, orange_greening.jpg, tomato_late_blight.jpg, squash_powdery.jpg or peach_bacterial.jpg.</p>
         <Button variant="ghost" onClick={() => setConfirming(true)}>
           Reset demo data
         </Button>

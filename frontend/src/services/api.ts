@@ -85,7 +85,7 @@ async function toApiError(response: Response): Promise<ApiError> {
       if (typeof body.error_code === 'string') errorCode = body.error_code
     }
   } catch {
-    // Body was not JSON ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â keep the status text.
+    // Body was not JSON — keep the status text.
   }
   return new ApiError(response.status, detail, errorCode)
 }
@@ -237,10 +237,17 @@ export function uploadProfilePhoto(file: File): Promise<UserProfile> {
 // ---------- Prototype only ----------
 
 /** Restores the seeded demo data (mock mode only). */
-export async function resetDemoData(): Promise<void> {
+export async function resetDemoData(scenario?: 'fresh' | 'active' | 'power'): Promise<void> {
   if (!USE_MOCK) return
   const { resetMockDb } = await import('@/services/mock/mockDb')
-  resetMockDb()
+  resetMockDb(scenario)
+}
+
+/** The demo scenario currently loaded (mock mode only; 'active' otherwise). */
+export async function getDemoScenario(): Promise<'fresh' | 'active' | 'power'> {
+  if (!USE_MOCK) return 'active'
+  const { getMockScenario } = await import('@/services/mock/mockDb')
+  return getMockScenario()
 }
 
 // ---------- Data helpers ----------

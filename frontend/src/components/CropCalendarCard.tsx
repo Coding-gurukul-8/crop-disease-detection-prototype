@@ -4,6 +4,11 @@ interface Props { crops: string[] }
 
 const GUIDANCE: Record<string, { sow: string; grow: string; harvest: string }> = {
   tomato: { sow: 'Jun–Jul / Oct–Nov', grow: 'Aug–Oct / Nov–Feb', harvest: 'Oct–Dec / Jan–Mar' },
+  // GENERAL guidance for the demo (eastern India, approximate). Verify with a local agricultural officer.
+  orange: { sow: 'Perennial tree: plant Jun–Aug', grow: 'Year-round care', harvest: 'Varies by variety (often winter)' },
+  soybean: { sow: 'Jun–Jul (monsoon)', grow: 'Jul–Sep', harvest: 'Oct–Nov' },
+  peach: { sow: 'Perennial tree: plant in winter dormancy', grow: 'Year-round care', harvest: 'Late spring–summer (varies)' },
+  squash: { sow: 'Feb–Mar / Jun–Jul', grow: 'Mar–May / Jul–Aug', harvest: 'Apr–Jun / Aug–Sep' },
   potato: { sow: 'Oct–Nov', grow: 'Nov–Jan', harvest: 'Jan–Mar' },
   pepper: { sow: 'Jun–Jul / Oct–Nov', grow: 'Aug–Oct / Nov–Feb', harvest: 'Oct–Dec / Jan–Mar' },
   'bell pepper': { sow: 'Jun–Jul / Oct–Nov', grow: 'Aug–Oct / Nov–Feb', harvest: 'Oct–Dec / Jan–Mar' }

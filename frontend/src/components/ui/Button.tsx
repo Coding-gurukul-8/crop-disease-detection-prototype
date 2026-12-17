@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Spinner from '@/components/ui/Spinner'
 
@@ -7,23 +7,29 @@ const MotionLink = motion.create(Link)
 const press = { scale: 0.98 }
 
 interface ButtonProps {
-  variant?: 'primary' | 'secondary' | 'ghost'
+  /** `bare` renders a plain <button> that carries only `className` (menu rows, icon toggles, chips). */
+  variant?: 'primary' | 'secondary' | 'ghost' | 'bare'
   size?: 'sm' | 'md' | 'lg'
   disabled?: boolean
   loading?: boolean
-  onClick?: () => void
-  children: ReactNode
+  onClick?: (event: MouseEvent<HTMLElement>) => void
+  children?: ReactNode
   type?: 'button' | 'submit'
   className?: string
   fullWidth?: boolean
   /** Renders a router <Link> styled as a button (navigation). type/disabled/loading don't apply. */
   to?: string
   ariaLabel?: string
+  title?: string
+  onMouseEnter?: () => void
+  /** Excludes the control from demo screenshots/hotkeys (mock-only tooling). */
+  dataDemoChrome?: boolean
+  ariaCurrent?: 'page' | 'true'
   ariaExpanded?: boolean
   ariaControls?: string
   ariaPressed?: boolean
   ariaSelected?: boolean
-  role?: 'tab' | 'switch'
+  role?: 'tab' | 'switch' | 'option'
   ariaChecked?: boolean
   id?: string
   tabIndex?: number
@@ -35,6 +41,7 @@ const variants: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: 'bg-primary-700 text-white hover:bg-primary-800 border border-transparent',
   secondary: 'border border-primary-700 dark:border-primary-400 text-primary-700 dark:text-primary-300 hover:bg-primary-50 dark:hover:bg-primary-500/15 bg-transparent',
   ghost: 'border border-transparent text-ink-muted hover:bg-surface-muted bg-transparent',
+  bare: '',
 }
 
 // "!" makes the spinner colour win over Spinner's default ring colour.
@@ -42,6 +49,7 @@ const spinnerColor: Record<NonNullable<ButtonProps['variant']>, string> = {
   primary: '!border-white !border-t-transparent',
   secondary: '!border-primary-700 dark:!border-primary-400 !border-t-transparent',
   ghost: '!border-neutral-600 !border-t-transparent',
+  bare: '!border-current !border-t-transparent',
 }
 
 const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
@@ -62,6 +70,10 @@ export default function Button({
   fullWidth = false,
   to,
   ariaLabel,
+  title,
+  onMouseEnter,
+  dataDemoChrome,
+  ariaCurrent,
   ariaExpanded,
   ariaControls,
   ariaPressed,
@@ -73,13 +85,41 @@ export default function Button({
   dataTour,
 }: ButtonProps) {
   const inactive = disabled || loading
-  const classes = `relative inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''} ${loading ? 'cursor-wait' : ''} ${className}`
+  const bare = variant === 'bare'
+  const classes = bare ? className : `relative inline-flex items-center justify-center rounded-lg font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:ring-offset-2 ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${disabled ? 'cursor-not-allowed opacity-50' : ''} ${loading ? 'cursor-wait' : ''} ${className}`
 
   if (to) {
     return (
-      <MotionLink whileTap={press} to={to} onClick={onClick} aria-label={ariaLabel} data-tour={dataTour} className={classes}>
+      <MotionLink whileTap={bare ? undefined : press} to={to} onClick={onClick} aria-label={ariaLabel} aria-current={ariaCurrent} title={title} data-tour={dataTour} className={classes}>
         {children}
       </MotionLink>
+    )
+  }
+
+  if (bare) {
+    return (
+      <button
+        type={type}
+        disabled={inactive}
+        aria-label={ariaLabel}
+        aria-current={ariaCurrent}
+        aria-expanded={ariaExpanded}
+        aria-controls={ariaControls}
+        aria-pressed={ariaPressed}
+        aria-selected={ariaSelected}
+        role={role}
+        aria-checked={ariaChecked}
+        id={id}
+        title={title}
+        tabIndex={tabIndex}
+        data-tour={dataTour}
+        data-demo-chrome={dataDemoChrome ? '' : undefined}
+        onMouseEnter={onMouseEnter}
+        onClick={onClick}
+        className={classes}
+      >
+        {children}
+      </button>
     )
   }
 
@@ -91,6 +131,8 @@ export default function Button({
       disabled={inactive}
       aria-busy={loading}
       aria-label={ariaLabel}
+      aria-current={ariaCurrent}
+      title={title}
       aria-expanded={ariaExpanded}
       aria-controls={ariaControls}
       aria-pressed={ariaPressed}

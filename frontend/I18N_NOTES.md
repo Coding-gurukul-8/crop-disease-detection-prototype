@@ -37,3 +37,10 @@ Run from `frontend` after extraction. Review matches rather than blindly transla
 Select-String -Path .\src\components\Navbar.tsx,.\src\components\PublicNavbar.tsx,.\src\components\Footer.tsx,.\src\components\landing\LandingHeader.tsx,.\src\pages\Login.tsx,.\src\pages\Signup.tsx,.\src\pages\ForgotPassword.tsx,.\src\pages\Dashboard.tsx,.\src\pages\NewScan.tsx,.\src\components\Analyzing.tsx,.\src\pages\Result.tsx,.\src\pages\History.tsx,.\src\pages\Profile.tsx,.\src\pages\Settings.tsx,.\src\pages\Help.tsx -Pattern '>[^<{]*[A-Za-z][^<{]*<|placeholder="[A-Za-z]|label="[A-Za-z]'
 ```
 Disease content and user-provided data are intentionally not translated in this prototype.
+
+## Native-speaker review workflow (still pending)
+`I18N_REVIEW.csv` lists every UI string with English, Hindi draft and Bengali draft, plus empty
+`*_reviewed_by` and `corrections` columns. Give it to a native Hindi and a native Bengali speaker (open in Excel;
+the file is UTF-8 with BOM). Apply their corrections to `src/locales/{hi,bn}/*.json` using the `namespace` and
+`key` columns, then run `npm test`. **Until a reviewer fills in the columns, nothing is verified.** The review has
+not been done: an AI-drafted translation cannot stand in for a native-speaker sign-off.

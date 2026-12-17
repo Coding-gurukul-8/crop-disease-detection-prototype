@@ -15,7 +15,7 @@ const LINKS = [
 export default function LandingHeader() {
   const { t } = useTranslation('landing')
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
+    <header className="sticky top-0 z-nav border-b border-line bg-surface/80 backdrop-blur supports-[backdrop-filter]:bg-surface/70">
       <div className="mx-auto flex min-h-16 max-w-page items-center justify-between gap-2 px-4 sm:px-6">
         <Link to="/" aria-label={t('homeLabel')} className="inline-flex min-h-11 shrink-0 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
           <Logo />

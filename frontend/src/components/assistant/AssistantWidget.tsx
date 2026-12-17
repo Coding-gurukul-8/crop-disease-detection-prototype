@@ -13,6 +13,7 @@ import { apiPostFormData, sendAssistantChat } from '@/services/api'
 import { ALLOWED_IMAGE_TYPES, validateImageFile } from '@/utils/fileValidation'
 import type { AssistantMessage } from '@/types/assistant'
 import type { Prediction } from '@/types'
+import Button from '@/components/ui/Button'
 
 interface AssistantWidgetProps {
   showLauncher?: boolean
@@ -409,22 +410,22 @@ export default function AssistantWidget({
   return (
     <>
       {showLauncher && userId && !hideLauncher && (
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => openAssistant(userId)}
-          aria-label="Open AgriBot assistant"
-          className="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full bg-emerald-600 px-4 text-white shadow-xl transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/30"
+          ariaLabel="Ask AgriBot"
+          className="fixed bottom-5 right-5 z-bar flex h-14 items-center gap-2 rounded-full bg-primary-700 px-4 text-white shadow-xl transition hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-500/30"
         >
           <MessageCircle size={21} />
           <span className="text-sm font-semibold">Ask AgriBot</span>
-        </button>
+        </Button>
       )}
 
       {isOpen && userId && createPortal(
-        <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:justify-end sm:p-5">
-          <button
+        <div className="fixed inset-0 z-assistant flex items-end justify-center sm:items-center sm:justify-end sm:p-5">
+          <Button variant="bare"
             type="button"
-            aria-label="Close AgriBot"
+            ariaLabel="Close AgriBot"
             onClick={closeAssistant}
             className="absolute inset-0 bg-black/35"
           />
@@ -433,11 +434,11 @@ export default function AssistantWidget({
             role="dialog"
             aria-modal="true"
             aria-labelledby="agribot-title"
-            className="relative flex h-[88dvh] w-full max-w-full flex-col overflow-hidden rounded-t-2xl border border-border bg-surface text-ink shadow-2xl sm:h-[min(720px,calc(100dvh-2.5rem))] sm:w-[430px] sm:rounded-2xl"
+            className="relative flex h-sheet w-full max-w-full flex-col overflow-hidden rounded-t-2xl border border-line bg-surface text-ink shadow-2xl sm:h-assistant sm:w-assistant sm:rounded-2xl"
           >
-            <header className="flex items-center justify-between border-b border-border px-4 py-3">
+            <header className="flex items-center justify-between border-b border-line px-4 py-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-600 text-white">
                   <Bot size={23} />
                 </div>
                 <div>
@@ -447,38 +448,38 @@ export default function AssistantWidget({
               </div>
 
               <div className="flex items-center gap-1">
-                <button
+                <Button variant="bare"
                   type="button"
                   onClick={exportChat}
                   title="Export chat"
-                  aria-label="Export chat"
+                  ariaLabel="Export chat"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                 >
                   <Download size={18} />
-                </button>
-                <button
+                </Button>
+                <Button variant="bare"
                   type="button"
                   onClick={clearChat}
                   title="Clear chat"
-                  aria-label="Clear chat"
+                  ariaLabel="Clear chat"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                 >
                   <Trash2 size={18} />
-                </button>
-                <button
+                </Button>
+                <Button variant="bare"
                   type="button"
                   onClick={closeAssistant}
                   title="Close assistant"
-                  aria-label="Close assistant"
+                  ariaLabel="Close assistant"
                   className="rounded-lg p-2 hover:bg-surface-muted"
                 >
                   <X size={19} />
-                </button>
+                </Button>
               </div>
             </header>
 
             {context && (
-              <div className="border-b border-border bg-emerald-500/5 px-4 py-2 text-xs">
+              <div className="border-b border-line bg-primary-500/5 px-4 py-2 text-xs">
                 <span className="font-semibold">Scan context:</span>{' '}
                 {context.crop} · {context.disease}
               </div>
@@ -500,7 +501,7 @@ export default function AssistantWidget({
             >
               {messages.length === 0 && (
                 <div className="mx-auto mt-8 max-w-xs text-center">
-                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
+                  <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-500/10 text-primary-600">
                     <Sparkles size={27} />
                   </div>
                   <h3 className="font-semibold">How can I help with your crops?</h3>
@@ -516,24 +517,24 @@ export default function AssistantWidget({
                   className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
                 >
                   <div
-                    className={`group max-w-[88%] rounded-2xl px-3.5 py-3 text-sm ${
+                    className={`group max-w-bubble rounded-2xl px-3.5 py-3 text-sm ${
                       message.role === 'user'
-                        ? 'rounded-br-md bg-emerald-600 text-white'
+                        ? 'rounded-br-md bg-primary-600 text-white'
                         : 'rounded-bl-md bg-surface-muted text-ink'
                     }`}
                   >
                     <p className="whitespace-pre-wrap break-words">{message.content}</p>
 
                     {message.role === 'assistant' && message.content && (
-                      <button
+                      <Button variant="bare"
                         type="button"
                         onClick={() => void copyMessage(message.content)}
-                        aria-label="Copy assistant message"
+                        ariaLabel="Copy assistant message"
                         title="Copy message"
                         className="mt-2 inline-flex items-center gap-1 text-xs text-ink-muted hover:text-ink"
                       >
                         <Copy size={13} /> Copy
-                      </button>
+                      </Button>
                     )}
                   </div>
                 </div>
@@ -550,38 +551,38 @@ export default function AssistantWidget({
               )}
 
               {showJump && (
-                <button
+                <Button variant="bare"
                   type="button"
                   onClick={() => {
                     if (scrollRef.current) {
                       scrollRef.current.scrollTop = scrollRef.current.scrollHeight
                     }
                   }}
-                  className="sticky bottom-1 left-1/2 mx-auto flex items-center gap-1 rounded-full border border-border bg-surface px-3 py-1.5 text-xs shadow"
+                  className="sticky bottom-1 left-1/2 mx-auto flex items-center gap-1 rounded-full border border-line bg-surface px-3 py-1.5 text-xs shadow"
                 >
                   <ChevronDown size={14} /> Jump to latest
-                </button>
+                </Button>
               )}
             </div>
 
             {messages.length === 0 && (
-              <div className="flex flex-wrap gap-2 border-t border-border px-4 py-3">
+              <div className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
                 {suggestions.map((prompt) => (
-                  <button
+                  <Button variant="bare"
                     key={prompt}
                     type="button"
                     onClick={() => void sendMessage(prompt)}
-                    className="rounded-full border border-border px-3 py-1.5 text-xs text-ink-muted transition hover:border-emerald-500 hover:text-emerald-600"
+                    className="rounded-full border border-line px-3 py-1.5 text-xs text-ink-muted transition hover:border-primary-500 hover:text-primary-600"
                   >
                     {prompt}
-                  </button>
+                  </Button>
                 ))}
               </div>
             )}
 
-            <div className="border-t border-border p-3">
+            <div className="border-t border-line p-3">
               {selectedImage && previewUrl && (
-                <div className="mb-3 flex items-center gap-3 rounded-xl border border-border bg-surface-muted p-2">
+                <div className="mb-3 flex items-center gap-3 rounded-xl border border-line bg-surface-muted p-2">
                   <img
                     src={previewUrl}
                     alt="Selected crop image preview"
@@ -596,23 +597,23 @@ export default function AssistantWidget({
                       {(selectedImage.size / (1024 * 1024)).toFixed(2)} MB
                     </p>
                   </div>
-                  <button
+                  <Button variant="bare"
                     type="button"
                     onClick={() => {
                       setSelectedImage(null)
                       setImageError('')
                     }}
-                    aria-label="Remove selected image"
+                    ariaLabel="Remove selected image"
                     title="Remove image"
-                    className="rounded-lg p-2 text-ink-muted hover:bg-surface hover:text-red-600"
+                    className="rounded-lg p-2 text-ink-muted hover:bg-surface hover:text-danger-600"
                   >
                     <X size={18} />
-                  </button>
+                  </Button>
                 </div>
               )}
 
               {imageError && (
-                <p className="mb-2 px-1 text-xs text-red-500" role="alert">
+                <p className="mb-2 px-1 text-xs text-danger-500" role="alert">
                   {imageError}
                 </p>
               )}
@@ -626,17 +627,17 @@ export default function AssistantWidget({
                 aria-label="Choose a crop image"
               />
 
-              <div className="flex items-end gap-2 rounded-xl border border-border bg-surface-muted p-2 focus-within:border-emerald-500">
-                <button
+              <div className="flex items-end gap-2 rounded-xl border border-line bg-surface-muted p-2 focus-within:border-primary-500">
+                <Button variant="bare"
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   disabled={waiting || streaming}
-                  aria-label="Upload crop image"
+                  ariaLabel="Upload crop image"
                   title="Upload crop image"
-                  className="rounded-lg p-2.5 text-ink-muted transition hover:bg-surface hover:text-emerald-600 disabled:opacity-40"
+                  className="rounded-lg p-2.5 text-ink-muted transition hover:bg-surface hover:text-primary-600 disabled:opacity-40"
                 >
                   <ImagePlus size={19} />
-                </button>
+                </Button>
 
                 <textarea
                   ref={inputRef}
@@ -656,39 +657,39 @@ export default function AssistantWidget({
                 />
 
                 {waiting || streaming ? (
-                  <button
+                  <Button variant="bare"
                     type="button"
                     onClick={stopStreaming}
-                    aria-label="Stop response"
+                    ariaLabel="Stop response"
                     title="Stop response"
-                    className="rounded-lg bg-red-600 p-2.5 text-white hover:bg-red-700"
+                    className="rounded-lg bg-danger-600 p-2.5 text-white hover:bg-danger-700"
                   >
                     <Square size={17} />
-                  </button>
+                  </Button>
                 ) : (
-                  <button
+                  <Button variant="bare"
                     type="button"
                     onClick={handleSubmit}
                     disabled={!canSend}
-                    aria-label={selectedImage ? 'Analyse image' : 'Send message'}
+                    ariaLabel={selectedImage ? 'Analyse image' : 'Send message'}
                     title={selectedImage ? 'Analyse image' : 'Send message'}
-                    className="rounded-lg bg-emerald-600 p-2.5 text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
+                    className="rounded-lg bg-primary-600 p-2.5 text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-40"
                   >
                     <Send size={17} />
-                  </button>
+                  </Button>
                 )}
               </div>
 
               <div className="mt-1 flex items-center justify-between px-1">
-                <p className="text-[11px] text-ink-muted">
+                <p className="text-2xs text-ink-muted">
                   Enter to send · Shift+Enter for a new line
                 </p>
-                <span className="text-[11px] text-ink-muted">
+                <span className="text-2xs text-ink-muted">
                   {draft.length}/500
                 </span>
               </div>
 
-              <p className="mt-2 text-center text-[10px] text-ink-muted">
+              <p className="mt-2 text-center text-3xs text-ink-muted">
                 AI-generated — may be inaccurate. Verify important advice with an agricultural expert.
               </p>
             </div>

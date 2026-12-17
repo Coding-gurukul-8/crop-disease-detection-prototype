@@ -37,14 +37,14 @@ function buildRisks(temp: number, humidity: number): DiseaseRisk[] {
           : 'The sample humidity is not especially favourable for late blight development.'
     },
     {
-      id: 'early-blight',
-      label: 'Early Blight',
+      id: 'powdery-mildew',
+      label: 'Powdery Mildew',
       level: dryAndHot ? 'low' : humidity > 70 && temp >= 20 ? 'moderate' : 'low',
       reason: dryAndHot
         ? 'The sample conditions are hot and dry, suggesting lower fungal risk.'
         : humidity > 70 && temp >= 20
-          ? 'Warm conditions and elevated humidity may support early blight under suitable crop and leaf conditions.'
-          : 'The sample conditions indicate a lower general early blight risk.'
+          ? 'Warm conditions and elevated humidity may support powdery mildew on crops such as squash.'
+          : 'The sample conditions indicate a lower general powdery mildew risk.'
     },
     {
       id: 'bacterial-spot',

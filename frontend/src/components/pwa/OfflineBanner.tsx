@@ -10,7 +10,7 @@ export default function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className="border-b border-amber-300/60 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-100"
+      className="border-b border-warning-300/60 bg-warning-50 px-4 py-3 text-warning-800 dark:border-warning-800 dark:bg-warning-800/30 dark:text-warning-50"
     >
       <div className="mx-auto flex max-w-6xl items-center gap-3">
         <OfflineCloud className="h-14 w-16 shrink-0" />

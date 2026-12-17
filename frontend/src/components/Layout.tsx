@@ -17,6 +17,7 @@ import { useThemeStore } from '@/store/themeStore'
 import { useAssistantStore } from '@/store/assistantStore'
 import { useScanUiStore } from '@/store/scanUiStore'
 import { useTourStore } from '@/store/tourStore'
+import Button from '@/components/ui/Button'
 
 const AssistantWidget = lazy(() => import('@/components/assistant/AssistantWidget'))
 const ProductTour = lazy(() => import('@/components/tour/ProductTour'))
@@ -158,15 +159,18 @@ export default function Layout({
       )}
 
       {userId && !hideLauncher && (
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => openAssistant(userId)}
-          aria-label="Open AgriBot assistant"
-          className="fixed bottom-5 right-5 z-40 flex h-14 items-center gap-2 rounded-full bg-emerald-600 px-4 text-white shadow-xl transition hover:bg-emerald-700 focus:outline-none focus:ring-4 focus:ring-emerald-500/30"
+          ariaLabel="Ask AgriBot"
+          className={`fixed right-5 z-bar flex h-14 items-center gap-2 rounded-full bg-primary-700 px-4 text-white shadow-xl transition hover:bg-primary-800 focus:outline-none focus:ring-4 focus:ring-primary-500/30 ${
+            // The scan wizard pins its Back/Next bar to the bottom on phones; sit above it instead of covering Next.
+            location.pathname === '/scan' ? 'bottom-24 lg:bottom-5' : 'bottom-5'
+          }`}
         >
           <MessageCircle size={21} />
           <span className="text-sm font-semibold">Ask AgriBot</span>
-        </button>
+        </Button>
       )}
 
       {assistantOpen && userId && (

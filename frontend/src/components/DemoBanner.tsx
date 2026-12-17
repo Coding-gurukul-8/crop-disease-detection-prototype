@@ -10,7 +10,7 @@ export default function DemoBanner() {
   if (!USE_MOCK || dismissed) return null
 
   return (
-    <div role="note" className="no-print flex items-center justify-center gap-2 bg-primary-800 px-4 text-sm text-white">
+    <div role="note" data-demo-chrome className="no-print flex items-center justify-center gap-2 bg-primary-800 px-4 text-sm text-white">
       <p className="py-2">Prototype demo — running on sample data</p>
       <Button
         variant="ghost"

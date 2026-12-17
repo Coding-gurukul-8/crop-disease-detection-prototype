@@ -43,7 +43,7 @@ function ProgressRing({ done, total }: { done: number; total: number }) {
       aria-valuemax={total}
       aria-valuenow={done}
     >
-      <div className="grid h-[62px] w-[62px] place-items-center rounded-full bg-surface text-center">
+      <div className="grid h-ring w-ring place-items-center rounded-full bg-surface text-center">
         <span className="text-sm font-bold">{Math.round(percent)}%</span>
       </div>
     </div>

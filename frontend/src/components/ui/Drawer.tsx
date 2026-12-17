@@ -17,7 +17,7 @@ interface DrawerProps {
 const positions = {
   left: 'inset-y-0 left-0 w-80 max-w-full border-r',
   right: 'inset-y-0 right-0 w-80 max-w-full border-l',
-  bottom: 'inset-x-0 bottom-0 max-h-[85vh] rounded-t-xl2 border-t',
+  bottom: 'inset-x-0 bottom-0 max-h-sheet rounded-t-xl2 border-t',
 }
 const offscreen = { left: { x: '-100%' }, right: { x: '100%' }, bottom: { y: '100%' } }
 
@@ -33,7 +33,7 @@ export default function Drawer({ open, onClose, title, children, side = 'right' 
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div key="drawer" variants={fadeIn} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 z-50">
+        <motion.div key="drawer" variants={fadeIn} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 z-modal">
           <div className="absolute inset-0 bg-primary-900/60" onClick={onClose} />
           <motion.div
             ref={ref}

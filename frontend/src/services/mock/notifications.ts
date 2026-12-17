@@ -32,6 +32,15 @@ function load(): Stored[] {
 const save = (items: Stored[]) => safeLocalStorage.setItem(KEY, JSON.stringify(items))
 const strip = ({ id, type, title, body, created_at, read }: Stored): AppNotification => ({ id, type, title, body, created_at, read })
 
+/** Re-seeds notifications for a demo scenario (called by resetMockDb). */
+export function resetMockNotifications(scenario: 'fresh' | 'active' | 'power'): void {
+  if (scenario === 'fresh') {
+    save([{ id: 1, user_id: 1, type: 'system', title: 'Welcome to CropCare', body: 'Scan a leaf to get your first diagnosis.', read: false, created_at: new Date().toISOString() }])
+    return
+  }
+  safeLocalStorage.removeItem(KEY) // load() re-creates the standard samples on next read
+}
+
 export const listNotifications = (userId: number): AppNotification[] =>
   load().filter((n) => n.user_id === userId).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(strip)
 

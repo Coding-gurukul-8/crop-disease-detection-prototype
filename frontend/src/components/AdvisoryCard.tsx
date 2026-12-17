@@ -100,8 +100,8 @@ export default function AdvisoryCard({ location, compact = false }: Props) {
               <WeatherIcon condition={data.current.condition} />
             </motion.div>
             <div>
-              <p className="text-3xl font-bold tabular-nums text-ink">{data.current.temp_c}Â°C</p>
-              <p className="text-sm text-ink-muted">{data.current.condition} Â· {t('advisory.humidity')} {data.current.humidity}%</p>
+              <p className="text-3xl font-bold tabular-nums text-ink">{data.current.temp_c}°C</p>
+              <p className="text-sm text-ink-muted">{data.current.condition} · {t('advisory.humidity')} {data.current.humidity}%</p>
             </div>
           </div>
 
@@ -110,8 +110,8 @@ export default function AdvisoryCard({ location, compact = false }: Props) {
               <div key={day.date} className="rounded-lg bg-surface-muted px-1 py-2 text-center">
                 <p className="text-xs text-ink-muted">{day.day}</p>
                 <div className="my-1 flex justify-center text-primary-600 dark:text-primary-300"><WeatherIcon condition={day.condition} /></div>
-                <p className="text-xs font-semibold text-ink">{day.high_c}Â°</p>
-                <p className="text-xs text-ink-muted">{day.low_c}Â°</p>
+                <p className="text-xs font-semibold text-ink">{day.high_c}°</p>
+                <p className="text-xs text-ink-muted">{day.low_c}°</p>
               </div>
             ))}
           </div>

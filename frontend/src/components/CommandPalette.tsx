@@ -16,6 +16,7 @@ import { fetchDiseases, fetchHistory } from '@/services/api'
 import { useThemeStore } from '@/store/themeStore'
 import { LANGUAGES, useLanguageStore } from '@/store/languageStore'
 import type { Disease, Prediction } from '@/types'
+import Button from '@/components/ui/Button'
 
 type Group = 'Pages' | 'Actions' | 'Diseases' | 'Recent scans' | 'Recent searches'
 
@@ -323,7 +324,7 @@ export default function CommandPalette() {
           {results.length} search results
         </p>
 
-        <div id="command-results" role="listbox" aria-label="Command results" className="mt-3 max-h-[55vh] space-y-4 overflow-y-auto">
+        <div id="command-results" role="listbox" aria-label="Command results" className="mt-3 max-h-menu space-y-4 overflow-y-auto">
           {groups.map(({ group, items }) => (
             <section key={group} aria-label={group}>
               <h3 className="mb-1 px-2 text-xs font-semibold uppercase tracking-wide text-ink-muted">{group}</h3>
@@ -333,12 +334,12 @@ export default function CommandPalette() {
                   const index = flatResults.findIndex((result) => result.id === item.id)
                   const selected = index === activeIndex
                   return (
-                    <button
+                    <Button variant="bare"
                       key={item.id}
                       id={`command-${item.id}`}
                       type="button"
                       role="option"
-                      aria-selected={selected}
+                      ariaSelected={selected}
                       disabled={item.disabled}
                       onMouseEnter={() => setActiveIndex(index)}
                       onClick={() => runCommand(item)}
@@ -355,7 +356,7 @@ export default function CommandPalette() {
                       </span>
                       {item.disabled && <span className="text-xs text-ink-muted">Soon</span>}
                       {selected && !item.disabled && <Kbd>Enter</Kbd>}
-                    </button>
+                    </Button>
                   )
                 })}
               </div>

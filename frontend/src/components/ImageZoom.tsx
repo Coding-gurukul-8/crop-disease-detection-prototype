@@ -1,5 +1,6 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { ZoomIn, ZoomOut, RotateCcw } from 'lucide-react'
+import Button from '@/components/ui/Button'
 
 interface ImageZoomProps {
   src: string | null
@@ -94,16 +95,16 @@ export default function ImageZoom({ src, alt, overlay }: ImageZoomProps) {
         </div>
       </div>
       <div className="flex items-center justify-center gap-2">
-        <button type="button" onClick={() => zoom(-0.25)} disabled={scale <= 1} aria-label="Zoom out" className="rounded-lg border border-line p-2 disabled:opacity-40">
+        <Button variant="bare" type="button" onClick={() => zoom(-0.25)} disabled={scale <= 1} ariaLabel="Zoom out" className="rounded-lg border border-line p-2 disabled:opacity-40">
           <ZoomOut size={18} />
-        </button>
+        </Button>
         <span className="min-w-12 text-center text-xs text-ink-muted">{Math.round(scale * 100)}%</span>
-        <button type="button" onClick={() => zoom(0.25)} disabled={scale >= 4} aria-label="Zoom in" className="rounded-lg border border-line p-2 disabled:opacity-40">
+        <Button variant="bare" type="button" onClick={() => zoom(0.25)} disabled={scale >= 4} ariaLabel="Zoom in" className="rounded-lg border border-line p-2 disabled:opacity-40">
           <ZoomIn size={18} />
-        </button>
-        <button type="button" onClick={reset} aria-label="Reset zoom" className="rounded-lg border border-line p-2">
+        </Button>
+        <Button variant="bare" type="button" onClick={reset} ariaLabel="Reset zoom" className="rounded-lg border border-line p-2">
           <RotateCcw size={18} />
-        </button>
+        </Button>
       </div>
     </div>
   )

@@ -4,9 +4,9 @@ import { cn } from '@/utils/cn'
 const tones = {
   neutral: ['bg-line text-ink', 'bg-ink text-ink-inverse'],
   success: ['bg-primary-500/15 text-primary-800 dark:text-primary-200', 'bg-primary-700 text-white'],
-  warning: ['bg-warning-500/15 text-warning-700 dark:text-warning-500', 'bg-warning-700 text-white'],
+  warning: ['bg-warning-500/15 text-warning-800 dark:text-warning-500', 'bg-warning-700 text-white'],
   danger: ['bg-danger-500/15 text-danger-700 dark:text-danger-500', 'bg-danger-700 text-white'],
-  info: ['bg-info/15 text-info dark:text-ink', 'bg-info text-white'],
+  info: ['bg-info/15 text-info-700 dark:text-ink', 'bg-info text-white'],
 } as const
 
 interface BadgeProps {

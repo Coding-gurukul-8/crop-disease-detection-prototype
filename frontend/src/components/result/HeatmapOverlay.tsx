@@ -120,7 +120,7 @@ export default function HeatmapOverlay({
             </div>
 
             <div className="space-y-1">
-              <div className={`h-2 rounded-full ${colorMode === 'mono' ? 'bg-gradient-to-r from-gray-200 via-gray-500 to-black' : 'bg-gradient-to-r from-green-500 via-yellow-400 to-red-600'}`} />
+              <div className={`h-2 rounded-full ${colorMode === 'mono' ? 'bg-gradient-to-r from-neutral-200 via-neutral-500 to-black' : 'bg-gradient-to-r from-primary-500 via-warning-300 to-danger-600'}`} />
               <div className="flex justify-between text-xs text-ink-muted">
                 <span>Lower focus</span>
                 <span>Higher focus</span>

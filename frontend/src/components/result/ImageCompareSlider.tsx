@@ -61,7 +61,7 @@ export default function ImageCompareSlider({
             updatePosition(event.clientX)
           }
         }}
-        className="relative aspect-[4/3] w-full touch-pan-y select-none overflow-hidden rounded-xl border border-border bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="relative aspect-photo w-full touch-pan-y select-none overflow-hidden rounded-xl border border-line bg-black outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
       >
         {imageA ? (
           <img
@@ -97,19 +97,19 @@ export default function ImageCompareSlider({
         </div>
 
         <div
-          className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-surface shadow-lift"
+          className="pointer-events-none absolute inset-y-0 z-raised w-0.5 bg-surface shadow-lift"
           style={{ left: `${position}%` }}
         >
-          <div className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-primary text-xl text-white shadow-lg">
+          <div className="absolute left-1/2 top-1/2 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white bg-primary-600 text-xl text-white shadow-lg">
             â†”
           </div>
         </div>
 
         <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-black/75 px-2 py-1 text-xs font-semibold text-white">
-          B Â· {dateB}
+          B · {dateB}
         </span>
         <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/75 px-2 py-1 text-xs font-semibold text-white">
-          A Â· {dateA}
+          A · {dateA}
         </span>
       </div>
 

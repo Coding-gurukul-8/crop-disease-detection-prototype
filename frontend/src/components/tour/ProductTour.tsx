@@ -143,7 +143,7 @@ function TourOverlay() {
 
   const dim = 'absolute bg-ink/60'
   return (
-    <div className="fixed inset-0 z-50 no-print" data-testid="product-tour">
+    <div className="fixed inset-0 z-tour no-print" data-testid="product-tour">
       {rect ? (
         <>
           <div className={dim} style={{ left: 0, right: 0, top: 0, height: Math.max(rect.top - PAD, 0) }} />

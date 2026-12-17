@@ -107,13 +107,13 @@ export default function Settings() {
     event.preventDefault()
     if (password.next !== password.confirm) {
       toast.promise(() => Promise.reject(new Error(t('settings.passwordMismatch', { defaultValue: 'New passwords do not match' }))), {
-        loading: 'Checking passwordâ€¦', success: 'Password updated', error: (e) => e instanceof Error ? e.message : 'Password update failed',
+        loading: 'Checking password…', success: 'Password updated', error: (e) => e instanceof Error ? e.message : 'Password update failed',
       }).catch(() => undefined)
       return
     }
     if (password.next.length < 8 || !/[A-Za-z]/.test(password.next) || !/\d/.test(password.next)) {
       toast.promise(() => Promise.reject(new Error('Use at least 8 characters, including a letter and a number')), {
-        loading: 'Checking passwordâ€¦', success: 'Password updated', error: (e) => e instanceof Error ? e.message : 'Password update failed',
+        loading: 'Checking password…', success: 'Password updated', error: (e) => e instanceof Error ? e.message : 'Password update failed',
       }).catch(() => undefined)
       return
     }
@@ -160,13 +160,13 @@ export default function Settings() {
         <p className="mt-2 text-sm text-ink-muted">{t("settings.subtitle")}</p>
       </div>
 
-      <div className="grid gap-5 md:grid-cols-[210px_minmax(0,1fr)]">
+      <div className="grid gap-5 md:grid-cols-settings">
         <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto rounded-xl border border-line bg-surface p-2 md:flex-col md:overflow-visible md:self-start">
           {sections.map((item) => (
-            <button key={item} type="button" onClick={() => setSection(item)} aria-current={section === item ? 'page' : undefined}
+            <Button variant="bare" key={item} type="button" onClick={() => setSection(item)} ariaCurrent={section === item ? 'page' : undefined}
               className={`min-h-10 shrink-0 rounded-lg px-3 text-left text-sm font-medium transition-colors ${section === item ? 'bg-primary-50 text-primary-800 dark:bg-primary-500/15 dark:text-primary-200' : 'text-ink-muted hover:bg-surface-muted hover:text-ink'}`}>
               {t(`settings.sections.${item}`)}
-            </button>
+            </Button>
           ))}
         </nav>
 
@@ -215,7 +215,7 @@ export default function Settings() {
               </div>
               <Button type="submit" className="mt-5" disabled={!password.current || !password.next || !password.confirm}>{t("settings.updatePassword")}</Button>
             </form>
-            <div className={panelClass}><h2 className="text-lg font-semibold">{t("settings.activeSession")}</h2><p className="mt-2 text-sm text-ink-muted">{activeSession.device} Â· {activeSession.browser}</p><p className="mt-1 text-xs text-ink-subtle">{t("settings.sessionNote")}</p><Button variant="secondary" className="mt-4" onClick={() => { logout(); navigate('/login', { replace: true }) }}>{t("settings.logout")}</Button></div>
+            <div className={panelClass}><h2 className="text-lg font-semibold">{t("settings.activeSession")}</h2><p className="mt-2 text-sm text-ink-muted">{activeSession.device} · {activeSession.browser}</p><p className="mt-1 text-xs text-ink-subtle">{t("settings.sessionNote")}</p><Button variant="secondary" className="mt-4" onClick={() => { logout(); navigate('/login', { replace: true }) }}>{t("settings.logout")}</Button></div>
           </div>}
 
           {section === 'Data' && <div className={panelClass}>

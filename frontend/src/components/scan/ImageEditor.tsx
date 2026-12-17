@@ -423,7 +423,7 @@ export default function ImageEditor({ file, originalFile, onApply }: Props) {
           <canvas
             ref={canvasRef}
             aria-label={t("editor.canvasLabel")}
-            className="block h-auto max-h-[420px] max-w-full w-auto select-none"
+            className="block h-auto max-h-editor max-w-full w-auto select-none"
           />
 
           {canvas && canvas.width > 0 && crop && (

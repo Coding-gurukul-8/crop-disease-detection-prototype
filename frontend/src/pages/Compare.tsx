@@ -116,7 +116,7 @@ export default function Compare() {
         </div>
       </div>
 
-      <section className="rounded-xl border border-border bg-surface p-4 sm:p-6">
+      <section className="rounded-xl border border-line bg-surface p-4 sm:p-6">
         <h2 className="mb-4 text-lg font-semibold text-ink">Image comparison</h2>
         <ImageCompareSlider
           imageA={first.image_url}
@@ -126,12 +126,12 @@ export default function Compare() {
         />
       </section>
 
-      <section className="rounded-xl border border-border bg-surface p-4 sm:p-6">
+      <section className="rounded-xl border border-line bg-surface p-4 sm:p-6">
         <h2 className="mb-4 text-lg font-semibold text-ink">Scan differences</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-sm">
+          <table className="w-full min-w-table-md text-left text-sm">
             <thead>
-              <tr className="border-b border-border text-ink-muted">
+              <tr className="border-b border-line text-ink-muted">
                 <th className="p-3 font-medium">Metric</th>
                 <th className="p-3 font-medium">Scan A</th>
                 <th className="p-3 font-medium">Scan B</th>
@@ -139,7 +139,7 @@ export default function Compare() {
             </thead>
             <tbody>
               {rows.map(([label, valueA, valueB]) => (
-                <tr key={label} className="border-b border-border last:border-0">
+                <tr key={label} className="border-b border-line last:border-0">
                   <th className="p-3 font-medium text-ink">{label}</th>
                   <td className="p-3 text-ink-muted">{valueA}</td>
                   <td className="p-3 font-medium text-ink">{valueB}</td>

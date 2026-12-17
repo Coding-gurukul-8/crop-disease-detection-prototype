@@ -74,16 +74,16 @@ export default function Library() {
           Explore common crop conditions, learn their symptoms and discover practical prevention and management guidance.
         </p>
         <label className="mt-6 flex max-w-2xl items-center gap-3 rounded-xl bg-surface px-4 text-ink-muted shadow-lift">
-          <Search size={20} className="shrink-0 text-slate-500" />
+          <Search size={20} className="shrink-0 text-ink-muted" />
           <input
             type="search"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search diseases, crops or symptoms..."
             aria-label="Search diseases, crops or symptoms"
-            className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-slate-500"
+            className="h-12 min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-ink-muted"
           />
-          <kbd className="hidden rounded border border-slate-200 px-2 py-1 text-xs text-slate-500 sm:inline">Search</kbd>
+          <kbd className="hidden rounded border border-line px-2 py-1 text-xs text-ink-muted sm:inline">Search</kbd>
         </label>
       </section>
 
@@ -91,15 +91,15 @@ export default function Library() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-2" aria-label="Filter by crop">
             {crops.map((item) => (
-              <button
+              <Button variant="bare"
                 key={item}
                 type="button"
                 onClick={() => setCrop(item)}
-                aria-pressed={crop === item}
+                ariaPressed={crop === item}
                 className={`min-h-10 rounded-full border px-4 text-sm font-medium transition ${crop === item ? 'border-primary-700 bg-primary-700 text-white' : 'border-line bg-surface text-ink-muted hover:border-primary-500 hover:text-ink'}`}
               >
                 {item}
-              </button>
+              </Button>
             ))}
           </div>
           <label className="flex min-h-10 items-center gap-2 text-sm text-ink-muted">

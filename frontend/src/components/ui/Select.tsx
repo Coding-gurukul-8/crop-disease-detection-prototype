@@ -159,7 +159,7 @@ export default function Select({
       </div>
 
       {open && (
-        <div className="absolute left-0 z-40 mt-1 w-full min-w-48 rounded-card border border-line bg-surface-overlay p-1 shadow-lift">
+        <div className="absolute left-0 z-dropdown mt-1 w-full min-w-48 rounded-card border border-line bg-surface-overlay p-1 shadow-lift">
           {searchable && (
             <input
               autoFocus

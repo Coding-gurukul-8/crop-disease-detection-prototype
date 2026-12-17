@@ -52,7 +52,7 @@ export default function ProfilePhoto({ user, disabled, uploading, onUploadingCha
           </span>
         )}
       </div>
-      <input ref={inputRef} type="file" accept={ALLOWED_IMAGE_TYPES.join(',')} onChange={(event) => void handleChange(event)} className="hidden" />
+      <input ref={inputRef} type="file" aria-label="Choose a profile photo" tabIndex={-1} accept={ALLOWED_IMAGE_TYPES.join(',')} onChange={(event) => void handleChange(event)} className="hidden" />
       <Button variant="ghost" size="sm" disabled={disabled || uploading} onClick={() => inputRef.current?.click()}>
         Change photo
       </Button>

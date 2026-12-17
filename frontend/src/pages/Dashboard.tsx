@@ -145,7 +145,7 @@ export default function Dashboard() {
         <Card
           className={`relative overflow-hidden border-0 bg-hero-gradient text-white xl:col-span-8 ${actionPadding}`}
         >
-          <div className="relative z-10 flex min-h-40 flex-col justify-center gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="relative z-raised flex min-h-40 flex-col justify-center gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="max-w-lg space-y-3">
               <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
                 <Leaf size={14} />

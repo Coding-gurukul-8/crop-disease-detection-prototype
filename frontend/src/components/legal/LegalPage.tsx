@@ -41,7 +41,7 @@ export default function LegalPage({ doc }: { doc: LegalDoc }) {
         PLACEHOLDER — review before launch. This text is a draft for a student prototype and is not legal advice.
       </p>
 
-      <div className="lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-10">
+      <div className="lg:grid lg:grid-cols-legal lg:gap-10">
         <nav aria-label="Table of contents" className="hidden lg:block">
           <div className="sticky top-24">
             <p className="mb-2 text-sm font-semibold">On this page</p>

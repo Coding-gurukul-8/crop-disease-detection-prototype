@@ -1,7 +1,9 @@
 // Tiny persistent "database" over localStorage for the prototype. Only mockApi.ts and api.ts use this.
 import { safeLocalStorage } from '@/utils/safeStorage'
 import type { CropField, Prediction, UserProfile } from '@/types'
-import { buildDemoUser, buildSeedPredictions } from '@/services/mock/seed'
+import { buildDemoUser, buildScenarioPredictions, POWER_FIELDS } from '@/services/mock/seed'
+import { resetMockNotifications } from '@/services/mock/notifications'
+import { isDemoScenario, MOCK_SCENARIO_KEY, type DemoScenario } from '@/services/mock/demoKeys'
 
 // MOCK ONLY — the real backend hashes passwords.
 export interface StoredUser extends UserProfile {
@@ -42,13 +44,21 @@ function write<T>(key: string, value: T): void {
   safeLocalStorage.setItem(key, JSON.stringify(value))
 }
 
-export function resetMockDb(): void {
-  safeLocalStorage.removeItem(FIELDS_KEY)
-  safeLocalStorage.removeItem('cropcare-mock-notifications')
+export function resetMockDb(scenario: DemoScenario = 'active'): void {
   const now = Date.now()
-  write<StoredUser[]>(USERS_KEY, [buildDemoUser(now)])
-  write<StoredPrediction[]>(PREDICTIONS_KEY, buildSeedPredictions(now))
+  safeLocalStorage.removeItem('cropcare-treatment-reminders')
+  write<StoredUser[]>(USERS_KEY, [buildDemoUser(now, scenario)])
+  write<StoredPrediction[]>(PREDICTIONS_KEY, buildScenarioPredictions(scenario, now))
   write<StoredFeedback[]>(FEEDBACK_KEY, [])
+  seedScenarioFields(scenario, now)
+  resetMockNotifications(scenario)
+  safeLocalStorage.setItem(MOCK_SCENARIO_KEY, scenario)
+}
+
+/** The scenario currently loaded (defaults to the normal demo data). */
+export function getMockScenario(): DemoScenario {
+  const raw = safeLocalStorage.getItem(MOCK_SCENARIO_KEY)
+  return isDemoScenario(raw) ? raw : 'active'
 }
 
 /** Seeds automatically on first run (or if stored data is missing/corrupt). */
@@ -118,8 +128,8 @@ const DEMO_FIELDS: Omit<StoredField, 'created_at' | 'updated_at' | 'last_scan_at
   {
     id: 2,
     user_id: 1,
-    name: 'Potato Field',
-    crop: 'Potato',
+    name: 'Orange Orchard',
+    crop: 'Orange',
     area: 1.8,
     location: 'East Farm',
     health_status: 'unknown',
@@ -127,8 +137,8 @@ const DEMO_FIELDS: Omit<StoredField, 'created_at' | 'updated_at' | 'last_scan_at
   {
     id: 3,
     user_id: 1,
-    name: 'Corn Plot',
-    crop: 'Corn',
+    name: 'Soybean Plot',
+    crop: 'Soybean',
     area: 3,
     location: 'South Farm',
     health_status: 'unknown',
@@ -148,6 +158,19 @@ export function seedDemoFields(now = Date.now()): void {
       updated_at: new Date(now).toISOString(),
     })),
   )
+}
+
+export function seedScenarioFields(scenario: DemoScenario, now = Date.now()): void {
+  if (scenario === 'fresh') {
+    saveFields([])
+    return
+  }
+  if (scenario === 'active') {
+    seedDemoFields(now)
+    return
+  }
+  const created = new Date(now - 100 * 86_400_000).toISOString()
+  saveFields(POWER_FIELDS.map((field) => ({ ...field, last_scan_at: null, created_at: created, updated_at: created })))
 }
 
 export function loadFields(): StoredField[] {

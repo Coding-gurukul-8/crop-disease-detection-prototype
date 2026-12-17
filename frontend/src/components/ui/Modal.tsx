@@ -25,7 +25,7 @@ export default function Modal({ open, onClose, title, children, size = 'md', clo
   return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div key="modal" variants={fadeIn} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 z-50 flex items-center justify-center p-4">
+        <motion.div key="modal" variants={fadeIn} initial="hidden" animate="visible" exit="exit" className="fixed inset-0 z-modal flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-primary-900/60 backdrop-blur-sm" onClick={closeOnBackdrop ? onClose : undefined} />
           <motion.div ref={ref} variants={scaleIn} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1} className={cn('relative max-h-full w-full overflow-y-auto rounded-xl2 border border-line bg-surface-overlay p-5 text-ink shadow-lift', sizes[size])}>
             <h2 id={titleId} className="mb-3 text-lg font-semibold">{title}</h2>

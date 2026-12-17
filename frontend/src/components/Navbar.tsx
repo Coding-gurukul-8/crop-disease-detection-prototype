@@ -65,11 +65,12 @@ export default function Navbar() {
   const name = user?.name ?? ''
 
   return (
-    <header ref={headerRef} className="sticky top-0 z-30 border-b border-line bg-surface">
+    <header ref={headerRef} className="sticky top-0 z-nav border-b border-line bg-surface">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <div className="flex items-center gap-6">
           <Link to="/dashboard" aria-label="CropCare home" className="inline-flex min-h-11 items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500">
-            <Logo />
+            <span className="inline-flex sm:hidden"><Logo variant="mark" /></span>
+            <span className="hidden sm:inline-flex"><Logo /></span>
           </Link>
           <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
             {NAV_ITEMS.map((item) => (
@@ -84,7 +85,7 @@ export default function Navbar() {
               </Button>
               <AnimatePresence>
                 {moreOpen && (
-                  <motion.div key="more" variants={scaleIn} initial="hidden" animate="visible" exit="exit" id="more-menu" className="absolute left-0 z-40 mt-2 w-52 origin-top-left rounded-card border border-line bg-surface p-2 shadow-card">
+                  <motion.div key="more" variants={scaleIn} initial="hidden" animate="visible" exit="exit" id="more-menu" className="absolute left-0 z-dropdown mt-2 w-52 origin-top-left rounded-card border border-line bg-surface p-2 shadow-card">
                     <div className="flex flex-col gap-1">
                       {MORE_ITEMS.map((item) => (
                         <Button key={item.to} variant="ghost" fullWidth to={item.to} className="!justify-start" onClick={closeMore}>
@@ -102,18 +103,20 @@ export default function Navbar() {
         <div className="flex items-center gap-1">
           <Button
             variant="ghost"
-            ariaLabel={t("nav.search") + " CropCare (Ctrl K)"}
             className="gap-2"
             onClick={() => window.dispatchEvent(new Event('cropcare:open-command-palette'))}
           >
             <Search size={18} />
-            <span className="hidden text-sm sm:inline">{t("nav.search")}</span>
-            <span className="hidden sm:inline"><Kbd>Ctrl K</Kbd></span>
+            <span className="sr-only text-sm sm:not-sr-only">{t("nav.search")}</span>
+            <span className="hidden sm:inline" aria-hidden="true"><Kbd>Ctrl K</Kbd></span>
           </Button>
           <span data-tour="notifications" className="inline-flex">
             <NotificationBell />
           </span>
-          <LanguageSwitcher />
+          {/* Hidden on phones: the 375px navbar overflowed. The Footer still offers the language switcher. */}
+          <span className="hidden sm:inline-flex">
+            <LanguageSwitcher />
+          </span>
           <span data-tour="theme" className="inline-flex">
             <ThemeToggle />
           </span>
@@ -129,11 +132,11 @@ export default function Navbar() {
                 setMenuOpen((open) => !open)
               }}
             >
-              <Avatar photoUrl={user?.profile_photo_url} name={name} size="sm" />
+              <Avatar photoUrl={user?.profile_photo_url} name={name} size="sm" decorative />
             </Button>
             <AnimatePresence>
             {menuOpen && (
-              <motion.div key="menu" variants={scaleIn} initial="hidden" animate="visible" exit="exit" id="account-menu" className="absolute right-0 z-40 origin-top-right mt-2 w-56 rounded-card border border-line bg-surface p-2 shadow-card">
+              <motion.div key="menu" variants={scaleIn} initial="hidden" animate="visible" exit="exit" id="account-menu" className="absolute right-0 z-dropdown origin-top-right mt-2 w-56 rounded-card border border-line bg-surface p-2 shadow-card">
                 <div className="border-b border-line px-3 pb-2 pt-1">
                   <p className="truncate text-sm font-semibold text-ink">{name}</p>
                   <p className="truncate text-xs text-ink-muted">{user?.email}</p>

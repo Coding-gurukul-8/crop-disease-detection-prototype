@@ -10,6 +10,7 @@ import Tabs from '@/components/ui/Tabs'
 
 import { fetchAnalytics } from '@/services/api'
 import type { AnalyticsRange, UserAnalytics } from '@/types'
+import Button from '@/components/ui/Button'
 const ScansOverTimeChart = lazy(() => import('@/components/charts/ScansOverTimeChart'))
 const DiseaseDistributionChart = lazy(() => import('@/components/charts/DiseaseDistributionChart'))
 const CropBreakdownChart = lazy(() => import('@/components/charts/CropBreakdownChart'))
@@ -74,11 +75,11 @@ export default function AnalyticsPanel({ showAllCharts = false }: Props) {
       <Card className="space-y-3">
         <p className="font-semibold text-ink">{t('analytics.loadError')}</p>
         <p className="text-sm text-ink-muted">{error}</p>
-        <button
+        <Button variant="bare"
           type="button"
           onClick={() => setRetryCount((count) => count + 1)}
           className="rounded-lg bg-primary-600 px-4 py-2 text-sm font-medium text-white hover:bg-primary-700"
-        >{t('analytics.tryAgain')}</button>
+        >{t('analytics.tryAgain')}</Button>
       </Card>
     )
   }
@@ -190,7 +191,7 @@ export default function AnalyticsPanel({ showAllCharts = false }: Props) {
 
       <Suspense
         fallback={
-          <div className="grid gap-4 sm:grid-cols-2" aria-label="Loading charts">
+          <div className="grid gap-4 sm:grid-cols-2" role="status" aria-label="Loading charts">
             {[1, 2].map((item) => (
               <Card key={item} className="min-h-64 animate-pulse">
                 <div className="h-4 w-32 rounded bg-surface-muted" />

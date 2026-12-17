@@ -9,6 +9,7 @@ import {
   updateOfflineScan,
   type OfflineScanRecord,
 } from '@/services/offlineScanQueue'
+import Button from '@/components/ui/Button'
 
 export default function OfflineQueueManager() {
   const userId = useAuthStore((state) => state.user?.id)
@@ -193,22 +194,22 @@ export default function OfflineQueueManager() {
 
               <div className="flex items-center gap-2">
                 {record.status === 'failed' && (
-                  <button
+                  <Button variant="bare"
                     type="button"
                     onClick={() => void retry(record)}
                     className="rounded-lg bg-primary-800 px-3 py-2 text-xs font-semibold text-white"
                   >
                     Retry
-                  </button>
+                  </Button>
                 )}
 
-                <button
+                <Button variant="bare"
                   type="button"
                   onClick={() => void remove(record)}
                   className="rounded-lg border border-line px-3 py-2 text-xs font-medium text-ink"
                 >
                   Remove
-                </button>
+                </Button>
               </div>
             </div>
           ))}

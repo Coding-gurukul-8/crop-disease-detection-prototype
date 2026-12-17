@@ -102,12 +102,12 @@ export default function StatsCard({
                 {percentage > 0 ? (
                   <ArrowUpRight
                     size={14}
-                    className="text-green-600 dark:text-green-400"
+                    className="text-primary-600 dark:text-primary-400"
                   />
                 ) : percentage < 0 ? (
                   <ArrowDownRight
                     size={14}
-                    className="text-red-600 dark:text-red-400"
+                    className="text-danger-600 dark:text-danger-500"
                   />
                 ) : (
                   <Minus size={14} />

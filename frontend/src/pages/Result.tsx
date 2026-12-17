@@ -59,7 +59,7 @@ function PreviousScanCompare({ prediction }: { prediction: import('@/types').Pre
   if (previousId === null) return null
 
   return (
-    <div className="no-print rounded-xl border border-border bg-surface p-4">
+    <div className="no-print rounded-xl border border-line bg-surface p-4">
       <p className="mb-2 text-sm text-ink-muted">{t("compare.prompt")}</p>
       <Button variant="secondary" to={`/compare?a=${previousId}&b=${prediction.id}`}>
         Compare with previous scan of this crop
@@ -156,12 +156,12 @@ function ResultView({ id }: { id: number }) {
 
       {deleteError && <ErrorState message={deleteError} />}
       <PredictionDetail prediction={prediction} />
-      <ScanOrganizer key={prediction.id} prediction={prediction} />
+      <ScanOrganizer key={`organizer-${prediction.id}`} prediction={prediction} />
       <PredictionFieldLink prediction={prediction} />
       <LearnDiseaseLink prediction={prediction} />
       <PreviousScanCompare prediction={prediction} />
 
-      <FeedbackControl key={prediction.id} predictionId={prediction.id} />
+      <FeedbackControl key={`feedback-${prediction.id}`} predictionId={prediction.id} />
 
       {shareMessage && (
         <p role="status" aria-live="polite" className="no-print text-center text-sm text-ink-muted">
@@ -174,26 +174,26 @@ function ResultView({ id }: { id: number }) {
         userName={user?.name || user?.email || t('defaultUser')}
       />
 
-      <nav aria-label={t("actions")} className="no-print fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 p-2 shadow-lg backdrop-blur">
+      <nav aria-label={t("actions")} className="no-print fixed inset-x-0 bottom-0 z-bar border-t border-line bg-surface/95 p-2 shadow-lg backdrop-blur">
         <div className="mx-auto flex max-w-5xl items-center justify-around gap-1">
           <Button to="/scan" size="sm" className="!min-w-0 !px-3">
             <ScanLine size={17} /><span className="hidden sm:inline">{t("scanAnother")}</span><span className="sm:hidden">{t("scan")}</span>
           </Button>
-          <button type="button" className={actionClass} onClick={handlePrint} aria-label={t("savePrint")}>
+          <Button variant="bare" type="button" className={actionClass} onClick={handlePrint} ariaLabel={t("savePrint")}>
             <Bookmark size={17} /><span className="hidden sm:inline">{t("savePrint")}</span>
-          </button>
+          </Button>
           <ShareMenu
             prediction={prediction}
             onToast={setShareMessage}
             onPrint={handlePrint}
             actionClass={actionClass}
           />
-          <button type="button" className={actionClass} onClick={handlePrint} aria-label={t("print")}>
+          <Button variant="bare" type="button" className={actionClass} onClick={handlePrint} ariaLabel={t("print")}>
             <Printer size={17} /><span className="hidden sm:inline">{t("print")}</span>
-          </button>
-          <button type="button" className={actionClass} onClick={() => useAssistantStore.getState().openAssistant(String(useAuthStore.getState().user?.id ?? ''), prediction)} aria-label={t("askAgriBot")}>
+          </Button>
+          <Button variant="bare" type="button" className={actionClass} onClick={() => useAssistantStore.getState().openAssistant(String(useAuthStore.getState().user?.id ?? ''), prediction)} ariaLabel={t("askAgriBot")}>
             <MessageCircle size={17} /><span className="hidden sm:inline">{t("askAgriBot")}</span>
-          </button>
+          </Button>
         </div>
       </nav>
     </div>

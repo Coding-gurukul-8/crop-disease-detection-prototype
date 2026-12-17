@@ -54,9 +54,9 @@ export default function DataTable<T>({ rows, columns, rowKey, sort, onSort, onRo
 
   return (
     <>
-      <div className="hidden max-h-[70vh] overflow-auto sm:block">
+      <div className="hidden max-h-panel overflow-auto sm:block">
         <table className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-surface text-ink-muted shadow-inner-line">
+          <thead className="sticky top-0 z-raised bg-surface text-ink-muted shadow-inner-line">
             <tr>
               {selectable && <th scope="col" className="pl-2">{checkbox('Select all rows', all, toggleAll)}</th>}
               {columns.map((c) => (

@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { fetchAdvisory, fetchHistory } from '@/services/api'
 import type { Prediction } from '@/types'
+import Button from '@/components/ui/Button'
 
 type AlertItem = {
   id: string
@@ -109,7 +110,7 @@ export default function AlertsStrip() {
       {visible.map((alert) => {
         const Icon = alert.icon === 'profile' ? UserRound : alert.icon === 'scan' ? RefreshCw : AlertTriangle
         return (
-          <div key={alert.id} className="flex items-start gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-3 text-amber-950 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
+          <div key={alert.id} className="flex items-start gap-3 rounded-xl border border-warning-300/70 bg-warning-50 p-3 text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-50">
             <Icon size={19} className="mt-0.5 shrink-0" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">{alert.title}</p>
@@ -118,9 +119,9 @@ export default function AlertsStrip() {
                 {t('alerts.review')}
               </Link>
             </div>
-            <button type="button" onClick={() => dismiss(alert.id)} aria-label={t('alerts.dismiss', { title: alert.title })} className="rounded p-1 hover:bg-amber-200/70 dark:hover:bg-amber-500/20 focus-visible:outline focus-visible:outline-2">
+            <Button variant="bare" type="button" onClick={() => dismiss(alert.id)} ariaLabel={t('alerts.dismiss', { title: alert.title })} className="rounded p-1 hover:bg-warning-300/70 dark:hover:bg-warning-500/20 focus-visible:outline focus-visible:outline-2">
               <X size={16} />
-            </button>
+            </Button>
           </div>
         )
       })}

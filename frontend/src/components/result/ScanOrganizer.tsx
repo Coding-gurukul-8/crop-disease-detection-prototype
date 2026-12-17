@@ -4,6 +4,7 @@ import { Bookmark, BookmarkCheck, X, Tag, StickyNote } from 'lucide-react'
 import type { Prediction } from '@/types'
 import { fetchHistory, updatePrediction } from '@/services/api'
 import Card from '@/components/ui/Card'
+import Button from '@/components/ui/Button'
 
 export default function ScanOrganizer({ prediction }: { prediction: Prediction }) {
   const [bookmarked, setBookmarked] = useState(prediction.is_bookmarked ?? false)
@@ -200,13 +201,13 @@ export default function ScanOrganizer({ prediction }: { prediction: Prediction }
         </div>
 
         {noteStatus === 'error' && (
-          <button
+          <Button variant="bare"
             type="button"
             onClick={() => void saveNote(noteRef.current)}
             className="mt-2 text-sm font-medium text-primary-600 underline"
           >
             Retry saving note
-          </button>
+          </Button>
         )}
       </div>
 
@@ -225,14 +226,14 @@ export default function ScanOrganizer({ prediction }: { prediction: Prediction }
               className="inline-flex items-center gap-1 rounded-full border border-primary-500/30 bg-primary-500/10 px-3 py-1 text-sm text-primary-700"
             >
               {tag}
-              <button
+              <Button variant="bare"
                 type="button"
                 onClick={() => void removeTag(tag)}
-                aria-label={`Remove ${tag} tag`}
+                ariaLabel={`Remove ${tag} tag`}
                 className="rounded-full p-0.5 hover:bg-primary-500/20"
               >
                 <X size={13} />
-              </button>
+              </Button>
             </span>
           ))}
           {tags.length === 0 && (
@@ -256,13 +257,13 @@ export default function ScanOrganizer({ prediction }: { prediction: Prediction }
             placeholder="Add a tag..."
             className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none focus:border-primary-500"
           />
-          <button
+          <Button variant="bare"
             type="submit"
             disabled={!tagInput.trim() || tags.length >= 5}
             className="min-h-11 rounded-lg bg-primary-600 px-4 text-sm font-medium text-white hover:bg-primary-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Add
-          </button>
+          </Button>
         </form>
 
         {availableSuggestions.length > 0 && tags.length < 5 && (
@@ -270,14 +271,14 @@ export default function ScanOrganizer({ prediction }: { prediction: Prediction }
             <p className="mb-2 text-xs text-ink-muted">Suggestions from your scans</p>
             <div className="flex flex-wrap gap-2">
               {availableSuggestions.slice(0, 8).map((tag) => (
-                <button
+                <Button variant="bare"
                   type="button"
                   key={tag}
                   onClick={() => void addTag(tag)}
                   className="rounded-full border border-line px-3 py-1 text-xs text-ink-muted transition hover:border-primary-500 hover:text-primary-600"
                 >
                   + {tag}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

@@ -57,7 +57,7 @@ export default function PredictionFieldLink({ prediction }: { prediction: Predic
             Link this scan to a field or change its field.
           </p>
         </div>
-        <Link to="/fields" className="text-sm font-semibold text-primary-600 hover:underline">
+        <Link to="/fields" className="text-sm font-semibold text-primary-700 hover:underline dark:text-primary-300">
           Manage fields
         </Link>
       </div>
@@ -91,7 +91,7 @@ export default function PredictionFieldLink({ prediction }: { prediction: Predic
       {selectedId && fields.some((field) => String(field.id) === selectedId) && (
         <Link
           to={`/fields/${selectedId}`}
-          className="mt-3 inline-block text-sm font-semibold text-primary-600 hover:underline"
+          className="mt-3 inline-block text-sm font-semibold text-primary-700 hover:underline"
         >
           View linked field
         </Link>

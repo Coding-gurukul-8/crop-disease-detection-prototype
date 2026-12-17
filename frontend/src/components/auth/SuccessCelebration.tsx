@@ -12,7 +12,7 @@ export default function SuccessCelebration({ message }: { message: string }) {
     transition: { duration: reduced ? 0 : 0.35, delay: reduced ? 0 : delay },
   })
   return (
-    <div role="status" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-surface">
+    <div role="status" className="absolute inset-0 z-raised flex flex-col items-center justify-center gap-3 bg-surface">
       <svg viewBox="0 0 96 96" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="h-24 w-24 text-primary-600 dark:text-primary-300">
         <motion.path d={LEAF} {...draw(0)} />
         <motion.path d="M36 50l10 10 18-20" {...draw(0.25)} />

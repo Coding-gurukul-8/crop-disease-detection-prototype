@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Copy, FileText, Share2, Image as ImageIcon } from 'lucide-react'
 import type { Prediction } from '@/types'
 import { downloadShareCard } from '@/utils/shareCard'
+import Button from '@/components/ui/Button'
 
 interface ShareMenuProps {
   prediction: Prediction
@@ -68,36 +69,36 @@ export default function ShareMenu({
 
   return (
     <div className="relative">
-      <button
+      <Button variant="bare"
         type="button"
         className={actionClass}
         onClick={() => setOpen(value => !value)}
-        aria-label="Share scan result"
-        aria-expanded={open}
+        ariaLabel="Share scan result"
+        ariaExpanded={open}
       >
         <Share2 size={17} />
         <span className="hidden sm:inline">Share</span>
-      </button>
+      </Button>
 
       {open && (
         <>
           <div
-            className="fixed inset-0 z-40"
+            className="fixed inset-0 z-dropdown"
             onClick={() => setOpen(false)}
             aria-hidden="true"
           />
-          <div className="absolute bottom-full right-0 z-50 mb-3 w-72 max-w-[85vw] rounded-xl border border-line bg-surface p-3 text-ink shadow-xl">
-            <button type="button" className={menuItem} onClick={() => void copyLink()}>
+          <div className="absolute bottom-full right-0 z-dropdown mb-3 w-72 max-w-menu rounded-xl border border-line bg-surface p-3 text-ink shadow-xl">
+            <Button variant="bare" type="button" className={menuItem} onClick={() => void copyLink()}>
               <Copy size={17} /> Copy result link
-            </button>
-            <button type="button" className={menuItem} onClick={() => void shareResult()}>
+            </Button>
+            <Button variant="bare" type="button" className={menuItem} onClick={() => void shareResult()}>
               <Share2 size={17} /> Share result
-            </button>
-            <button type="button" className={menuItem} onClick={() => void saveCard()} disabled={busy}>
+            </Button>
+            <Button variant="bare" type="button" className={menuItem} onClick={() => void saveCard()} disabled={busy}>
               <ImageIcon size={17} />
               {busy ? 'Creating PNG...' : 'Download share card (PNG)'}
-            </button>
-            <button
+            </Button>
+            <Button variant="bare"
               type="button"
               className={menuItem}
               onClick={() => {
@@ -106,7 +107,7 @@ export default function ShareMenu({
               }}
             >
               <FileText size={17} /> Download report / Save as PDF
-            </button>
+            </Button>
             <p className="mt-2 border-t border-line px-3 pt-3 text-xs text-ink-muted">
               Only signed-in users with access to this scan can open its link.
               Public sharing is not available in this prototype.

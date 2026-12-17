@@ -81,7 +81,7 @@ export default function Footer({ variant = 'full' }: { variant?: 'full' | 'compa
     <footer className="no-print border-t border-line bg-surface">
       <h2 className="sr-only">{t('footer.siteFooter', { defaultValue: 'Site footer' })}</h2>
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-footer">
           <div className="space-y-3">
             <Logo />
             <p className="max-w-xs text-sm text-ink-muted">{t('footer.tagline')}</p>

@@ -24,7 +24,7 @@ export default function Popover({ trigger, children, arrow = false }: PopoverPro
       </Button>
       <AnimatePresence>
         {open && (
-          <motion.div key="panel" id={id} variants={scaleIn} initial="hidden" animate="visible" exit="exit" className="absolute left-0 z-40 mt-3 w-64 max-w-[80vw] rounded-card border border-line bg-surface-overlay p-4 text-sm text-ink shadow-lift">
+          <motion.div key="panel" id={id} variants={scaleIn} initial="hidden" animate="visible" exit="exit" className="absolute left-0 z-dropdown mt-3 w-64 max-w-popover rounded-card border border-line bg-surface-overlay p-4 text-sm text-ink shadow-lift">
             {arrow && <span aria-hidden="true" className="absolute -top-1.5 left-5 h-3 w-3 rotate-45 border-l border-t border-line bg-surface-overlay" />}
             {children}
           </motion.div>

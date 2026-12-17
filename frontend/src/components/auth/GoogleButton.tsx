@@ -14,7 +14,7 @@ export default function GoogleButton() {
         aria-label={t('shared.or')}
       >
         <span className="h-px flex-1 bg-line" />
-        <span className="px-3 text-xs uppercase tracking-wide text-ink-subtle">
+        <span className="px-3 text-xs uppercase tracking-wide text-ink-muted">
           {t('shared.or')}
         </span>
         <span className="h-px flex-1 bg-line" />

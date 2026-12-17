@@ -48,7 +48,7 @@ function ToastItem({ toast }: { toast: Toast }) {
 export default function ToastHost() {
   const toasts = useToastStore((state) => state.toasts)
   return (
-    <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 top-4 z-[60] mx-auto flex max-w-sm flex-col gap-2 sm:inset-x-auto sm:right-4 sm:mx-0 sm:w-96">
+    <div role="status" aria-live="polite" className="no-print pointer-events-none fixed inset-x-4 top-4 z-toast mx-auto flex max-w-sm flex-col gap-2 sm:inset-x-auto sm:right-4 sm:mx-0 sm:w-96">
       <AnimatePresence>
         {toasts.map((item) => (
           <ToastItem key={item.id} toast={item} />

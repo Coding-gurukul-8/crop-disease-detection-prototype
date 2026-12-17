@@ -69,3 +69,29 @@ White text is allowed on **primary-700 / 800 / 900 only**. `primary-600` is for 
 - No looping animation except spinners and scan effects.
 - Reduced motion: `MotionConfig` removes transforms; CSS movement uses `motion-safe:`.
 - Lists animate at most 8 rows.
+
+## Z-index scale (P55)
+
+Numeric `z-*` classes are banned by `npm run audit:colors`; use the named tokens from `tailwind.config.js`.
+
+| Token | Value | Used by |
+|---|---|---|
+| `z-raised` | 10 | Local stacking inside a card (sticky table header, gauge tooltip, compare slider handle, celebration layer) |
+| `z-bar` | 20 | Fixed bottom bars and floating buttons (result action bar, scan action bar, assistant launcher, demo chrome) |
+| `z-nav` | 30 | Sticky app navbar and landing header |
+| `z-dropdown` | 40 | Select list, Popover, Tooltip, navbar menus, share menu and its click-away scrim |
+| `z-modal` | 50 | Modal, Drawer, scan analysis overlay, demo panel |
+| `z-toast` | 60 | Toast host, update prompt |
+| `z-tour` | 70 | Product tour |
+| `z-assistant` | 80 | Assistant chat panel (above the tour and toasts by design) |
+| `z-skip` | 90 | "Skip to content" link when focused |
+
+Rule: a new layer picks an existing token. If none fits, add a token here and in `tailwind.config.js` rather than using a number.
+
+## Size and layout tokens (P55)
+
+Arbitrary values such as `w-[430px]` were replaced by named tokens: `text-3xs`/`text-2xs`/`text-code`, `aspect-photo`, `min-w-table-{sm,md,lg}`, `min-h-route`, `max-h-{panel,sheet,menu,editor}`, `h-{sheet,assistant,ring,phone,phone-lg}`, `w-{aside,panel,assistant,ring}`, `max-w-{popover,menu,legend,checklist,gauge,bubble}`, `grid-cols-{footer,detail,settings,legal}`, `rounded-phone`, `shadow-scan-dot`.
+
+## Audit rules (`scripts/audit-colors.mjs`)
+
+Fails on: raw hex/`rgb()` (except `rgb(var(--token))`), colour utilities outside surface/ink/line/primary/neutral/success/warning/danger/info, arbitrary Tailwind values, numeric z-index, non-lucide icon packages, inline `<svg>` outside an allow-list, raw `<button>` (use `<Button>`; `variant="bare"` for menu rows and icon toggles), and `fixed inset-0` / `role="dialog"` outside the overlay primitives. Every allow-list entry carries a reason in the script.
