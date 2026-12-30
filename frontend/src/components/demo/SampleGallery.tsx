@@ -41,7 +41,6 @@ export default function SampleGallery({ onPick, disabled = false }: SampleGaller
                 type="button"
                 disabled={disabled || loading !== null}
                 onClick={() => void pick(sample.file)}
-                ariaLabel={`Try sample: ${sample.label}. Expected result: ${sample.expected}`}
                 className="group flex min-h-11 w-full flex-col overflow-hidden rounded-lg border border-line bg-surface text-left transition hover:border-primary-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:opacity-60"
               >
                 <img src={sampleUrl(sample.file)} alt="" loading="lazy" width={400} height={300} className="aspect-photo w-full object-cover" />
